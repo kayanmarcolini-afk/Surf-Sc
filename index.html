@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Surf S&C">
+<meta name="theme-color" content="#080808">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Surf S&C · Kayan</title>
+<style>
+/* ─── RESET & TOKENS ─────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; margin: 0; padding: 0; }
+
+:root {
+  --bg:        #080808;
+  --bg2:       #111111;
+  --bg3:       #1A1A1A;
+  --line:      #222222;
+  --line2:     #2E2E2E;
+  --t1:        #F5F5F5;
+  --t2:        #888888;
+  --t3:        #444444;
+  --accent:    #F5F5F5;
+  --accent-bg: rgba(245,245,245,0.08);
+  --green:     #30D158;
+  --green-bg:  rgba(48,209,88,0.12);
+  --red:       #FF453A;
+  --yellow:    #FFD60A;
+  --blue:      #0A84FF;
+  --r:         14px;
+  --r-sm:      10px;
+  --safe-t:    env(safe-area-inset-top, 0px);
+  --safe-b:    env(safe-area-inset-bottom, 0px);
+  --tab-h:     60px;
+  --font:      -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", system-ui, sans-serif;
+}
+
+html, body {
+  background: var(--bg);
+  color: var(--t1);
+  font-family: var(--font);
+  font-size: 16px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  overscroll-behavior-y: contain;
+  min-height: 100dvh;
+}
+
+body {
+  padding-top: var(--safe-t);
+  padding-bottom: calc(var(--tab-h) + var(--safe-b));
+}
+
+/* ─── TYPOGRAPHY ─────────────────────────────────────── */
+.t-hero    { font-size: 32px; font-weight: 700; letter-spacing: -0.03em; line-height: 1.1; }
+.t-title   { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+.t-head    { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; }
+.t-body    { font-size: 15px; font-weight: 400; color: var(--t2); }
+.t-label   { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t3); }
+.t-num     { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.t-mono    { font-variant-numeric: tabular-nums; }
+.t-primary { color: var(--t1); }
+.t-dim     { color: var(--t2); }
+.t-dimmer  { color: var(--t3); }
+.t-green   { color: var(--green); }
+.t-red     { color: var(--red); }
+.t-accent  { color: var(--accent); }
+
+/* ─── LAYOUT ─────────────────────────────────────────── */
+.view         { display: none; padding: 0 16px 24px; }
+.view.active  { display: block; }
+.page-header  {
+  position: sticky; top: var(--safe-t);
+  background: var(--bg); z-index: 20;
+  padding: 16px 16px 14px;
+  margin: 0 -16px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.page-header h1 { font-size: 28px; font-weight: 700; letter-spacing: -0.02em; }
+.page-header .sub { font-size: 13px; color: var(--t2); margin-top: 2px; }
+
+/* ─── PROGRESS BAR (top of page) ─────────────────────── */
+.session-progress {
+  position: sticky; top: calc(var(--safe-t) + 60px);
+  height: 3px; background: var(--line);
+  margin: -16px -16px 20px; z-index: 19; overflow: hidden;
+}
+.session-progress-fill {
+  height: 100%; background: var(--t1);
+  transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ─── CARDS ──────────────────────────────────────────── */
+.card {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 16px;
+  margin-bottom: 10px;
+}
+.card.pressable { cursor: pointer; transition: background 0.1s; }
+.card.pressable:active { background: var(--bg3); }
+.card-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--t3); margin-bottom: 4px; }
+.card-title { font-size: 16px; font-weight: 600; }
+.card-sub   { font-size: 13px; color: var(--t2); margin-top: 3px; }
+
+/* ─── SESSION INTRO CARD ─────────────────────────────── */
+.session-card {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  padding: 20px;
+  margin-bottom: 16px;
+}
+.session-card .badge {
+  display: inline-block; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--t2); margin-bottom: 8px;
+}
+.session-card h2 { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+.session-card .meta { font-size: 13px; color: var(--t2); }
+.session-card .intent { font-size: 14px; color: var(--t2); margin-top: 10px; line-height: 1.5; }
+
+/* ─── BUTTONS ────────────────────────────────────────── */
+button { font-family: var(--font); cursor: pointer; -webkit-appearance: none; }
+
+.btn {
+  display: block; width: 100%;
+  padding: 15px 16px;
+  font-size: 15px; font-weight: 600;
+  border-radius: var(--r-sm);
+  border: none;
+  background: var(--bg3);
+  color: var(--t1);
+  min-height: 52px;
+  text-align: center;
+  transition: opacity 0.1s;
+}
+.btn:active { opacity: 0.7; }
+.btn.primary { background: var(--t1); color: #000; }
+.btn.ghost   { background: transparent; color: var(--t1); border: 1px solid var(--line2); }
+.btn.danger  { background: transparent; color: var(--red); border: 1px solid var(--line); }
+.btn.sm      { padding: 11px 14px; min-height: 44px; font-size: 14px; }
+.btn.inline  { display: inline-block; width: auto; }
+.btn-row     { display: flex; gap: 10px; }
+.btn-row .btn { flex: 1; }
+
+/* ─── EXERCISE BLOCK ─────────────────────────────────── */
+.ex-block {
+  background: var(--bg2);
+  border: 1px solid var(--line);
+  border-radius: var(--r);
+  margin-bottom: 10px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+.ex-block.done { border-color: var(--green); }
+.ex-block.done .ex-name { color: var(--t2); text-decoration: line-through; text-decoration-color: var(--t3); }
+
+.ex-header {
+  padding: 16px;
+  display: grid;
+  grid-template-columns: 32px 1fr 32px;
+  gap: 12px;
+  align-items: start;
+  cursor: pointer;
+  user-select: none;
+}
+
+.ex-num {
+  width: 32px; height: 32px;
+  background: var(--bg3);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700; color: var(--t3);
+  flex-shrink: 0; margin-top: 1px;
+}
+.ex-block.done .ex-num { background: var(--green-bg); color: var(--green); }
+
+.ex-info { min-width: 0; }
+.ex-name { font-size: 17px; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 3px; }
+.ex-presc {
+  font-size: 14px; color: var(--t1);
+  font-weight: 500; line-height: 1.4;
+}
+.ex-equip { font-size: 12px; color: var(--t3); margin-top: 4px; font-weight: 500; }
+
+.ex-check {
+  width: 28px; height: 28px;
+  border: 2px solid var(--line2);
+  border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0; margin-top: 2px;
+  transition: all 0.2s;
+  cursor: pointer;
+}
+.ex-block.done .ex-check { border-color: var(--green); background: var(--green); color: #000; }
+
+.ex-body { padding: 0 16px 16px; }
+
+.ex-cue {
+  background: var(--bg3);
+  border-radius: var(--r-sm);
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  font-size: 14px; color: var(--t2);
+  line-height: 1.6;
+}
+.ex-cue-label {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--t3); margin-bottom: 5px;
+}
+.ex-cue-toggle {
+  font-size: 13px; color: var(--blue); font-weight: 600;
+  background: none; border: none; padding: 0;
+  margin-bottom: 12px; display: block;
+}
+
+.ex-video-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 13px; font-weight: 600; color: var(--blue);
+  text-decoration: none; margin-bottom: 14px;
+}
+
+/* ─── SET ROWS ───────────────────────────────────────── */
+.set-table { width: 100%; border-collapse: separate; border-spacing: 0 6px; }
+.set-table .col-num  { width: 32px; }
+.set-table .col-main { }
+.set-table .col-sub  { }
+.set-table .col-rpe  { width: 58px; }
+.set-table .col-del  { width: 40px; }
+
+.set-header td {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.07em;
+  text-transform: uppercase; color: var(--t3);
+  padding: 0 4px 6px; text-align: center;
+}
+.set-header td:first-child { text-align: left; }
+
+.set-num-cell {
+  font-size: 13px; font-weight: 700; color: var(--t3);
+  padding-right: 4px; white-space: nowrap;
+}
+.set-input {
+  width: 100%;
+  background: var(--bg3);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  padding: 12px 8px;
+  font-size: 17px; font-weight: 600; color: var(--t1);
+  font-family: var(--font);
+  text-align: center;
+  min-height: 48px;
+  -moz-appearance: textfield;
+  transition: border-color 0.15s;
+}
+.set-input:focus { outline: none; border-color: var(--t2); }
+.set-input::-webkit-inner-spin-button,
+.set-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+.set-input::placeholder { color: var(--t3); font-weight: 400; }
+.set-del {
+  width: 40px; height: 48px;
+  background: none; border: none;
+  color: var(--t3); font-size: 20px;
+  display: flex; align-items: center; justify-content: center;
+  padding: 0; margin-left: 4px;
+}
+.add-set-btn {
+  font-size: 14px; font-weight: 600; color: var(--blue);
+  background: none; border: none; padding: 4px 0 8px;
+  display: block;
+}
+
+/* pr hint */
+.pr-hint {
+  font-size: 12px; color: var(--t3); margin: 6px 0 10px;
+  display: flex; align-items: center; gap: 4px;
+}
+
+/* ─── DONE BUTTON ────────────────────────────────────── */
+.mark-done-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; padding: 13px;
+  border-radius: var(--r-sm); border: 1px solid var(--line2);
+  background: transparent; color: var(--t1);
+  font-size: 15px; font-weight: 600; font-family: var(--font);
+  margin-top: 10px; min-height: 50px;
+  transition: all 0.15s;
+}
+.mark-done-btn.done {
+  background: var(--green-bg);
+  border-color: var(--green);
+  color: var(--green);
+}
+.mark-done-btn:active { opacity: 0.7; }
+
+/* ─── BLOCK HEADING ──────────────────────────────────── */
+.block-heading {
+  font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--t3);
+  padding: 18px 0 8px;
+}
+.block-heading:first-child { padding-top: 0; }
+
+/* ─── PICKERS ────────────────────────────────────────── */
+.picker { display: flex; gap: 8px; margin-bottom: 14px; }
+.picker-btn {
+  flex: 1; background: var(--bg2); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 14px 12px; cursor: pointer;
+  text-align: left; font-family: var(--font); min-height: 0;
+  transition: border-color 0.15s, background 0.15s;
+}
+.picker-btn.active { border-color: var(--t1); background: var(--accent-bg); }
+.picker-btn .p-label { font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t3); }
+.picker-btn .p-val   { font-size: 17px; font-weight: 700; color: var(--t1); margin-top: 3px; }
+
+/* ─── STAT CARDS ─────────────────────────────────────── */
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+.stat-card { background: var(--bg2); border: 1px solid var(--line); border-radius: var(--r); padding: 16px; }
+.stat-card .s-label { font-size: 11px; font-weight: 600; letter-spacing: 0.07em; text-transform: uppercase; color: var(--t3); }
+.stat-card .s-val   { font-size: 32px; font-weight: 800; letter-spacing: -0.03em; margin-top: 4px; }
+
+/* ─── BENCH TABLE ────────────────────────────────────── */
+.bench-table { width: 100%; }
+.bench-row { display: grid; grid-template-columns: 1fr 60px 60px; gap: 8px; align-items: center; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.bench-row:last-child { border-bottom: none; }
+.bench-row .b-name { font-weight: 500; }
+.bench-val { text-align: right; font-weight: 700; color: var(--green); font-size: 13px; }
+.bench-val.empty { color: var(--t3); font-weight: 400; }
+.bench-head { font-size: 10px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--t3); text-align: right; }
+
+/* ─── LOG ITEMS ──────────────────────────────────────── */
+.log-item {
+  background: var(--bg2); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 14px 16px; margin-bottom: 8px; cursor: pointer;
+  display: grid; grid-template-columns: 1fr auto;
+  gap: 4px 12px; align-items: center;
+  transition: background 0.1s;
+}
+.log-item:active { background: var(--bg3); }
+.log-title { font-size: 15px; font-weight: 600; }
+.log-date  { font-size: 12px; color: var(--t2); margin-top: 2px; }
+.log-badge { font-size: 12px; font-weight: 600; color: var(--t3); text-align: right; white-space: nowrap; }
+
+/* ─── LIBRARY ────────────────────────────────────────── */
+.lib-search {
+  width: 100%; background: var(--bg2); border: 1px solid var(--line);
+  border-radius: var(--r-sm); padding: 12px 14px;
+  font-size: 15px; color: var(--t1); font-family: var(--font);
+  margin-bottom: 16px;
+}
+.lib-search:focus { outline: none; border-color: var(--t2); }
+.lib-cat  { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t3); padding: 16px 0 8px; }
+.lib-cat:first-child { padding-top: 0; }
+.lib-item {
+  display: flex; align-items: center; justify-content: space-between;
+  background: var(--bg2); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 14px 16px; margin-bottom: 7px; cursor: pointer;
+  transition: background 0.1s;
+}
+.lib-item:active { background: var(--bg3); }
+.lib-name { font-size: 15px; font-weight: 600; }
+.lib-equip { font-size: 12px; color: var(--t3); }
+
+/* ─── SURF ITEMS ─────────────────────────────────────── */
+.surf-item {
+  background: var(--bg2); border: 1px solid var(--line);
+  border-radius: var(--r); padding: 14px 16px; margin-bottom: 8px; cursor: pointer;
+  transition: background 0.1s;
+}
+.surf-item:active { background: var(--bg3); }
+.surf-top   { display: flex; justify-content: space-between; font-size: 12px; color: var(--t2); margin-bottom: 4px; }
+.surf-cond  { font-size: 14px; font-weight: 500; margin-bottom: 8px; }
+.surf-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+.surf-chip  { display: inline-block; padding: 4px 10px; background: var(--bg3); border-radius: 100px; font-size: 12px; font-weight: 600; color: var(--t2); }
+.surf-chip.felt { color: var(--yellow); }
+.surf-note  { font-size: 13px; color: var(--t2); margin-top: 8px; font-style: italic; line-height: 1.4; }
+
+/* ─── MONTH HEADER ───────────────────────────────────── */
+.month-hdr { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t3); padding: 20px 0 8px; }
+.month-hdr:first-child { padding-top: 0; }
+
+/* ─── TABS ───────────────────────────────────────────── */
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  height: calc(var(--tab-h) + var(--safe-b));
+  padding-bottom: var(--safe-b);
+  background: rgba(8,8,8,0.92);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-top: 1px solid var(--line);
+  display: flex; z-index: 100;
+}
+.tab {
+  flex: 1; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px;
+  background: transparent; border: none;
+  color: var(--t3); font-size: 10px; font-weight: 600;
+  font-family: var(--font); letter-spacing: 0.02em;
+  padding: 6px 2px; cursor: pointer;
+  transition: color 0.15s;
+}
+.tab svg { width: 24px; height: 24px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: stroke 0.15s; }
+.tab.active { color: var(--t1); }
+
+/* ─── MODAL ──────────────────────────────────────────── */
+.modal-backdrop {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.6);
+  z-index: 200; display: none; align-items: flex-end;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.modal-backdrop.open { display: flex; }
+.modal-sheet {
+  background: var(--bg2);
+  border-top: 1px solid var(--line);
+  border-top-left-radius: 20px;
+  border-top-right-radius: 20px;
+  width: 100%; max-height: 92dvh;
+  overflow-y: auto; padding: 20px 20px;
+  padding-bottom: calc(24px + var(--safe-b));
+}
+.modal-handle {
+  width: 36px; height: 4px; background: var(--line2);
+  border-radius: 2px; margin: 0 auto 20px;
+}
+.modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; }
+.modal-header h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.modal-close {
+  width: 30px; height: 30px; background: var(--bg3);
+  border: none; border-radius: 50%; font-size: 16px;
+  color: var(--t2); display: flex; align-items: center;
+  justify-content: center; flex-shrink: 0; cursor: pointer;
+  font-family: var(--font);
+}
+
+/* ─── FORM ELEMENTS ──────────────────────────────────── */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--t3); margin-bottom: 6px; display: block; }
+.form-input {
+  width: 100%; background: var(--bg3); border: 1px solid var(--line2);
+  border-radius: var(--r-sm); padding: 13px 14px;
+  font-size: 15px; color: var(--t1); font-family: var(--font);
+  min-height: 50px;
+}
+.form-input:focus { outline: none; border-color: var(--t2); }
+textarea.form-input { min-height: 80px; resize: vertical; }
+.form-input::-webkit-inner-spin-button,
+.form-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+/* Rating */
+.rating-row { display: flex; gap: 8px; }
+.rating-btn {
+  flex: 1; padding: 13px 0; border-radius: var(--r-sm);
+  background: var(--bg3); border: 1px solid var(--line);
+  font-size: 17px; font-weight: 700; color: var(--t1);
+  font-family: var(--font); cursor: pointer; min-height: 50px;
+  transition: all 0.15s;
+}
+.rating-btn.active { background: var(--yellow); border-color: var(--yellow); color: #000; }
+
+/* ─── EMPTY STATES ───────────────────────────────────── */
+.empty { text-align: center; padding: 56px 16px; }
+.empty-icon { font-size: 40px; opacity: 0.2; margin-bottom: 12px; }
+.empty-text { font-size: 15px; color: var(--t2); }
+.empty-sub  { font-size: 13px; color: var(--t3); margin-top: 6px; }
+
+/* ─── DIVIDER ────────────────────────────────────────── */
+.divider { height: 1px; background: var(--line); margin: 16px 0; }
+
+/* ─── UTILS ──────────────────────────────────────────── */
+.mt4  { margin-top: 4px; }
+.mt8  { margin-top: 8px; }
+.mt12 { margin-top: 12px; }
+.mt16 { margin-top: 16px; }
+.mt20 { margin-top: 20px; }
+.mb0  { margin-bottom: 0 !important; }
+.row  { display: flex; gap: 8px; align-items: center; }
+.row.between { justify-content: space-between; }
+.grow { flex: 1; }
+.chip {
+  display: inline-flex; align-items: center;
+  padding: 4px 10px; border-radius: 100px;
+  font-size: 12px; font-weight: 600;
+}
+.chip-default { background: var(--bg3); color: var(--t2); }
+.chip-green   { background: var(--green-bg); color: var(--green); }
+.chip-blue    { background: rgba(10,132,255,0.12); color: var(--blue); }
+</style>
+</head>
+<body>
+
+<!-- TODAY VIEW -->
+<div id="view-today" class="view active">
+  <div class="page-header">
+    <h1>Today</h1>
+    <div class="sub" id="today-sub">Phase 1 · Week 1</div>
+  </div>
+  <div id="today-content"></div>
+</div>
+
+<!-- PROGRAM VIEW -->
+<div id="view-program" class="view">
+  <div class="page-header"><h1>Program</h1><div class="sub">12-week surf-performance block</div></div>
+  <div id="program-content"></div>
+</div>
+
+<!-- LOG VIEW -->
+<div id="view-log" class="view">
+  <div class="page-header"><h1>Log</h1><div class="sub">Completed sessions</div></div>
+  <div id="log-content"></div>
+</div>
+
+<!-- PROGRESS VIEW -->
+<div id="view-progress" class="view">
+  <div class="page-header"><h1>Progress</h1><div class="sub">Strength & benchmarks</div></div>
+  <div id="progress-content"></div>
+</div>
+
+<!-- SURF VIEW -->
+<div id="view-surf" class="view">
+  <div class="page-header"><h1>Surf Journal</h1><div class="sub">Every session, one line</div></div>
+  <div id="surf-content"></div>
+</div>
+
+<!-- LIBRARY VIEW -->
+<div id="view-library" class="view">
+  <div class="page-header"><h1>Library</h1><div class="sub">Exercise reference</div></div>
+  <div id="library-content"></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <h2 id="modal-title"></h2>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- TABBAR -->
+<nav class="tabbar">
+  <button class="tab active" data-view="today">
+    <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+    Today
+  </button>
+  <button class="tab" data-view="program">
+    <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    Program
+  </button>
+  <button class="tab" data-view="log">
+    <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/></svg>
+    Log
+  </button>
+  <button class="tab" data-view="progress">
+    <svg viewBox="0 0 24 24"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="14 7 21 7 21 14"/></svg>
+    Progress
+  </button>
+  <button class="tab" data-view="surf">
+    <svg viewBox="0 0 24 24"><path d="M2 12c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/><path d="M2 18c2-2 4-2 6 0s4 2 6 0 4-2 6 0"/></svg>
+    Surf
+  </button>
+  <button class="tab" data-view="library">
+    <svg viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    Library
+  </button>
+</nav>
+
+<script>
+/* ============================================================
+   DATA
+   ============================================================ */
+const EXERCISES = {
+  "goblet-squat":        { name:"Goblet squat",                cat:"Lower body",           equip:"KB",                    cues:"Brace before descent. Elbows inside knees. Sit between your hips — not back onto your heels. 3 sec down, 1 sec pause at bottom.",                                                                   video:"https://www.youtube.com/results?search_query=goblet+squat+technique" },
+  "rdl-bb":              { name:"Romanian deadlift (BB)",       cat:"Lower body",           equip:"Barbell",               cues:"Soft knees, bar travels down your thighs. Push the wall behind you with your butt. Stop at the hamstring stretch. Neutral spine throughout.",                                                        video:"https://www.youtube.com/results?search_query=romanian+deadlift+jeff+nippard" },
+  "seated-leg-curl":     { name:"Seated leg curl",              cat:"Lower body",           equip:"Machine",               cues:"2-sec descent. Squeeze hamstrings at the bottom. Full range — don't short the top.",                                                                                                              video:"https://www.youtube.com/results?search_query=seated+leg+curl+proper+form" },
+  "standing-calf-raise": { name:"Standing calf raise",          cat:"Lower body",           equip:"Machine or DB",         cues:"Full stretch at the bottom, full squeeze at the top. 2-sec hold at peak. Don't bounce.",                                                                                                           video:"https://www.youtube.com/results?search_query=standing+calf+raise+technique" },
+  "db-bench-neutral":    { name:"DB bench press (neutral grip)",cat:"Upper push",           equip:"DBs + bench",           cues:"Palms facing each other. Lower to just below nipple line. 3-sec descent. Shoulder blades retracted and down the whole set.",                                                                       video:"https://www.youtube.com/results?search_query=dumbbell+bench+press+neutral+grip" },
+  "plyo-pushup-incline": { name:"Hands-elevated plyo push-up",  cat:"Upper push",           equip:"Bench",                 cues:"Hands on bench. Lower under control, then push explosively so your hands leave the bench. Land soft. Intent is explosive, load is light.",                                                         video:"https://www.youtube.com/results?search_query=plyo+push+up+incline+bench" },
+  "mb-scoop-throw":      { name:"Med-ball scoop throw",         cat:"Power",                equip:"3 kg med ball",         cues:"Ball at chest. Quarter squat, drive up aggressively, throw for distance. Like tossing a heavy basketball with both hands.",                                                                        video:"https://www.youtube.com/results?search_query=med+ball+scoop+throw+distance" },
+  "db-incline-press":    { name:"DB incline press",             cat:"Upper push",           equip:"DBs + incline bench",   cues:"Bench at 30° — not 45°. Keeps load on chest not front delts. 2-sec descent.",                                                                                                                    video:"https://www.youtube.com/results?search_query=incline+dumbbell+press+form" },
+  "db-lateral-raise":    { name:"DB lateral raise",             cat:"Upper push",           equip:"DBs",                   cues:"Slight forward lean. Lead with elbows, not hands. Half-sec pause at top. Control down. No swinging.",                                                                                              video:"https://www.youtube.com/results?search_query=lateral+raise+jeff+nippard" },
+  "lat-pulldown":        { name:"Lat pulldown (close neutral)",  cat:"Upper pull",           equip:"Cable",                 cues:"Chest up, pull elbows down to your ribs. Let the bar travel fully to the top between reps — full stretch is half the work.",                                                                       video:"https://www.youtube.com/results?search_query=lat+pulldown+close+neutral+grip" },
+  "seated-cable-row":    { name:"Seated cable row (close grip)", cat:"Upper pull",           equip:"Cable",                 cues:"Squeeze shoulder blades together at the bottom. Slight lean back is fine. Control the eccentric.",                                                                                                 video:"https://www.youtube.com/results?search_query=seated+cable+row+proper+form" },
+  "cable-face-pull":     { name:"Cable face pull",              cat:"Upper pull / shoulder", equip:"Cable + rope",          cues:"High anchor. Pull to forehead. External rotation at end — thumbs point behind you. 2 sec out, 1 sec back. Non-negotiable for your shoulder.",                                                     video:"https://www.youtube.com/results?search_query=face+pull+athlean+x" },
+  "band-face-pull":      { name:"Band face pull",               cat:"Upper pull / shoulder", equip:"Band",                  cues:"Band anchored at head height. Pull to forehead, external rotation at end. Slower than you think.",                                                                                                video:"https://www.youtube.com/results?search_query=band+face+pull+rotator+cuff" },
+  "cable-bicep-curl":    { name:"Cable bicep curl",             cat:"Upper pull",           equip:"Cable",                 cues:"Elbow pinned to your side. Full extension at bottom, half-sec squeeze at top.",                                                                                                                   video:"https://www.youtube.com/results?search_query=cable+bicep+curl+form" },
+  "rope-tricep-pushdown":{ name:"Rope tricep pushdown",         cat:"Upper push",           equip:"Cable + rope",          cues:"Elbows pinned to sides, only forearms move. At the bottom, split the rope apart. Full extension, half-sec squeeze, control back up.",                                                             video:"https://www.youtube.com/results?search_query=rope+tricep+pushdown+form" },
+  "cable-chop":          { name:"Standing cable chop (high-to-low)",cat:"Rotation",         equip:"Cable",                 cues:"Cable from high anchor. Arms straight. Rotate from hips and thoracic spine — not your arms. Resist the pull back.",                                                                               video:"https://www.youtube.com/results?search_query=standing+cable+chop+high+to+low" },
+  "pallof-press":        { name:"Pallof press hold",            cat:"Core",                 equip:"Cable",                 cues:"Cable at chest height, perpendicular to you. Press arms out and hold. The cable wants to rotate you — you refuse. Breathe normally.",                                                              video:"https://www.youtube.com/results?search_query=pallof+press+hold+core" },
+  "dead-bug":            { name:"Dead bug",                     cat:"Core",                 equip:"Bodyweight",            cues:"Low back pressed to floor. Opposite arm + leg reach. Exhale on the reach. Slow.",                                                                                                                  video:"https://www.youtube.com/results?search_query=dead+bug+exercise+form" },
+  "side-plank":          { name:"Side plank",                   cat:"Core",                 equip:"Bodyweight",            cues:"Stack the feet. Hips high. Top arm on hip or overhead. No sagging.",                                                                                                                              video:"https://www.youtube.com/results?search_query=side+plank+proper+form" },
+  "band-ext-rot":        { name:"Band external rotation",       cat:"Shoulder armour",      equip:"Band",                  cues:"Elbow pinned to rib cage at 90°. Rotate hand away from body against the band. Slow return. Light band — this is endurance and control.",                                                          video:"https://www.youtube.com/results?search_query=band+external+rotation+rotator+cuff" },
+  "prone-y-raise":       { name:"Prone DB Y-raise",             cat:"Shoulder armour",      equip:"Light DBs + incline bench",cues:"Face down on a 30° incline bench. Arms in a Y, thumbs up. Raise DBs toward ceiling. Slow down, full range. 5 kg is plenty.",                                                                  video:"https://www.youtube.com/results?search_query=prone+y+raise+rear+delt" },
+  "prone-ytw":           { name:"Prone Y-T-W",                  cat:"Shoulder armour",      equip:"Light DBs + incline bench",cues:"Same as Y-raise. Cycle through Y (45°), T (straight out), W (elbows bent, squeeze blades). Thumbs up throughout.",                                                                            video:"https://www.youtube.com/results?search_query=prone+y+t+w+raises" },
+  "bottoms-up-kb-press": { name:"Bottoms-up KB press",          cat:"Shoulder armour",      equip:"Light KB (6 kg)",       cues:"Hold KB upside-down, bell up. Press overhead without it tipping. Stability disguised as a press. 6 kg is plenty.",                                                                               video:"https://www.youtube.com/results?search_query=bottoms+up+kettlebell+press" },
+  "dead-hang":           { name:"Dead hang",                    cat:"Shoulder armour",      equip:"Pull-up bar",           cues:"Hang with arms fully extended, active shoulders — engage lats slightly. Builds grip and decompresses the shoulder girdle.",                                                                       video:"https://www.youtube.com/results?search_query=dead+hang+shoulder+health" },
+  "band-pull-apart":     { name:"Band pull-apart",              cat:"Shoulder armour",      equip:"Band",                  cues:"Arms straight, pull band apart with thumbs rotating out. Squeeze upper back. Light band, high reps.",                                                                                              video:"https://www.youtube.com/results?search_query=band+pull+apart+proper+form" },
+  "farmer-carry":        { name:"Farmer's carry",               cat:"Carry / core",         equip:"Heavy DBs",             cues:"Heavy DB each hand. Stand tall, don't lean. Breathe. Count steps or distance. Grip is the limiting factor — that's the point.",                                                                   video:"https://www.youtube.com/results?search_query=farmers+carry+proper+form" },
+  "hip-9090":            { name:"90-90 hip switch",             cat:"Mobility",             equip:"Floor",                 cues:"Sit with one leg in front at 90°, other behind at 90°. Rotate the whole setup to the other side without using hands. Both knees touch ground.",                                                   video:"https://www.youtube.com/results?search_query=90+90+hip+switch+mobility" },
+  "worlds-greatest":     { name:"World's greatest stretch",     cat:"Mobility",             equip:"Floor",                 cues:"Deep lunge, opposite hand to floor, rotate same-side hand up toward ceiling. Breathe into the hip.",                                                                                               video:"https://www.youtube.com/results?search_query=worlds+greatest+stretch" },
+  "open-book":           { name:"Thoracic open book",           cat:"Mobility",             equip:"Floor",                 cues:"Side-lying, knees stacked. Top arm reaches across to opposite side, rotating upper back. Keep knees together.",                                                                                   video:"https://www.youtube.com/results?search_query=thoracic+spine+open+book+stretch" },
+  "cat-cow":             { name:"Cat-cow",                      cat:"Mobility",             equip:"Floor",                 cues:"Standard yoga cat-cow. Move slowly with your breath.",                                                                                                                                            video:"https://www.youtube.com/results?search_query=cat+cow+stretch" },
+  "adductor-rockback":   { name:"Adductor rockback",            cat:"Mobility",             equip:"Floor",                 cues:"On hands and knees, one leg straight out to the side. Rock hips back to feel the adductor stretch.",                                                                                              video:"https://www.youtube.com/results?search_query=adductor+rockback+mobility" },
+  "couch-stretch":       { name:"Couch stretch",                cat:"Mobility",             equip:"Wall or bench",         cues:"Back foot up against wall or bench, front foot planted. Squeeze glute, upright torso. Stretches front of hip hard.",                                                                              video:"https://www.youtube.com/results?search_query=couch+stretch+hip+flexor" },
+  "wall-t-opener":       { name:"Wall thoracic opener",         cat:"Mobility",             equip:"Wall",                  cues:"Side-lying against a wall, top knee resting on wall. Reach top arm across and behind, chasing the floor on the opposite side.",                                                                  video:"https://www.youtube.com/results?search_query=wall+thoracic+opener" },
+  "shoulder-cars":       { name:"Shoulder CARs",                cat:"Mobility",             equip:"Bodyweight",            cues:"Controlled articular rotations. Big slow circles with the arm in each direction. Quality over range.",                                                                                             video:"https://www.youtube.com/results?search_query=shoulder+cars+mobility" },
+  "wrist-circles":       { name:"Wrist circles + extension",    cat:"Mobility",             equip:"Bodyweight",            cues:"Big circles each direction, then gently stretch palms up and palms down. 1 min total.",                                                                                                           video:"https://www.youtube.com/results?search_query=wrist+circles+mobility" },
+  "pec-doorway":         { name:"Doorway pec stretch",          cat:"Mobility",             equip:"Doorway",               cues:"Arm on doorframe at 90°. Step forward to feel stretch across chest. 30 sec/side.",                                                                                                               video:"https://www.youtube.com/results?search_query=doorway+pec+stretch" },
+  "glute-bridge-march":  { name:"Glute bridge march",           cat:"Activation",           equip:"Floor",                 cues:"Hips up in a bridge, lift one knee to 90° without dropping the hip. Alternate. Slow.",                                                                                                           video:"https://www.youtube.com/results?search_query=glute+bridge+march" },
+  "scap-pushup":         { name:"Scapular push-up",             cat:"Activation",           equip:"Floor",                 cues:"Top of a push-up. Without bending elbows, let shoulder blades come together, then protract. That's one rep.",                                                                                    video:"https://www.youtube.com/results?search_query=scapular+push+up" },
+  "wall-slides":         { name:"Wall slides",                  cat:"Activation",           equip:"Wall",                  cues:"Back against wall, arms in a W. Slide arms up overhead keeping contact with wall. Harder than it looks when shoulders are tight.",                                                               video:"https://www.youtube.com/results?search_query=wall+slides+shoulder" },
+  "rower-intervals":     { name:"Rower intervals",              cat:"Aerobic",              equip:"Concept2 rower",        cues:"Damper 4–6. 2 min on @ RPE 6–7 (can speak in short sentences), 1 min easy between. Legs → lean → pull, in that order.",                                                                        video:"https://www.youtube.com/results?search_query=concept2+rower+technique" },
+};
+
+const PROGRAM = {
+  phase:1, phaseName:"Reintroduction & movement quality", weeks:3,
+  sessions:{
+    "intake":{ code:"intake", name:"Week 1 · Day 1 · Screen + Benchmarks", when:"Only Week 1 Day 1", duration:"~75 min", intent:"Movement screen, baseline benchmarks, short main. Earn the right to load from Session A next time.",
+      blocks:[
+        { heading:"1 — Short mobility (5 min)", items:[
+          {ref:"hip-9090",prescription:"2 min continuous",type:"none"},
+          {ref:"cat-cow",prescription:"10 reps",type:"none"},
+          {ref:"worlds-greatest",prescription:"3/side",type:"none"},
+          {ref:"open-book",prescription:"8/side",type:"none"},
+        ]},
+        { heading:"2 — Movement screen", items:[
+          {name:"Overhead squat × 5",prescription:"Heels down, knees track toes, bar over mid-foot",type:"none"},
+          {name:"Single-leg squat × 3/side",prescription:"Knee tracks toe, hip doesn't collapse",type:"none"},
+          {name:"Shoulder flexion (lying)",prescription:"Arms reach floor overhead without arching low back",type:"none"},
+          {name:"Thoracic rotation (seated)",prescription:"Goal ≥45° each side",type:"none"},
+          {name:"Couch stretch",prescription:"5 breaths/side — front hip opens without arching low back",type:"none"},
+        ]},
+        { heading:"3 — Benchmark test battery (15 min)", items:[
+          {name:"Warm-up",prescription:"2 min easy rower + 10 BW squats + 20 jumping jacks",type:"none"},
+          {name:"Standing broad jump",prescription:"Feet together. Both feet land. Measure rear heel. Best of 3.",type:"benchmark",benchmark:"broad_jump",unit:"cm"},
+          {name:"Seated rotational throw (L)",prescription:"Seated, legs straight, 3 kg. Best of 3.",type:"benchmark",benchmark:"rot_throw_l",unit:"m"},
+          {name:"Seated rotational throw (R)",prescription:"Same, other side. Best of 3.",type:"benchmark",benchmark:"rot_throw_r",unit:"m"},
+          {name:"Box jump max height",prescription:"Start 12\", +6\" each time. Tallest box landed cleanly.",type:"benchmark",benchmark:"box_jump",unit:"in"},
+        ]},
+        { heading:"4 — Strength baselines (~30 min)", items:[
+          {ref:"goblet-squat",prescription:"3 × 8 @ RPE 5 (tempo 3-1-1-0)",type:"wr",sets:3,reps:8},
+          {ref:"rdl-bb",prescription:"3 × 8 @ RPE 5 (tempo 3-0-1-0)",type:"wr",sets:3,reps:8},
+          {ref:"pallof-press",prescription:"3 × 20 sec/side",type:"tm",sets:6},
+          {ref:"band-face-pull",prescription:"2 × 15",type:"rp",sets:2,reps:15},
+          {ref:"dead-hang",prescription:"2 × 20 sec (or max)",type:"tm",sets:2},
+        ]},
+      ]
+    },
+    "A":{ code:"A", name:"Session A — Lower + Rotation", tag:"Cutback engine", duration:"~65–75 min", intent:"Build the actuator for rail engagement. Earn depth, build tissue tolerance.",
+      weeklyBlocks:{
+        1:[
+          {heading:"1 — Mobility flow (5 min)",items:[{ref:"hip-9090",prescription:"1 min continuous",type:"none"},{ref:"worlds-greatest",prescription:"3/side",type:"none"},{ref:"adductor-rockback",prescription:"8/side",type:"none"},{ref:"open-book",prescription:"8/side",type:"none"},{ref:"cat-cow",prescription:"10 reps",type:"none"}]},
+          {heading:"2 — Activation (3 min)",items:[{ref:"glute-bridge-march",prescription:"2 × 10/side",type:"none"},{ref:"band-ext-rot",prescription:"2 × 12/side",type:"none"}]},
+          {heading:"3 — Primary squat",items:[{ref:"goblet-squat",prescription:"3 × 8 @ RPE 5 · tempo 3-1-1-0",type:"wr",sets:3,reps:8}]},
+          {heading:"4 — Secondary hinge",items:[{ref:"rdl-bb",prescription:"3 × 8 @ RPE 5 · tempo 3-0-1-0",type:"wr",sets:3,reps:8}]},
+          {heading:"5 — Rotational power",items:[{ref:"cable-chop",prescription:"3 × 8/side (light)",type:"wr",sets:6,reps:8}]},
+          {heading:"6 — Anti-rotation core",items:[{ref:"pallof-press",prescription:"3 × 20 sec/side",type:"tm",sets:6}]},
+          {heading:"7 — Hypertrophy accessory",items:[{ref:"seated-leg-curl",prescription:"3 × 12 @ RPE 7",type:"wr",sets:3,reps:12},{ref:"standing-calf-raise",prescription:"3 × 15",type:"wr",sets:3,reps:15}]},
+          {heading:"8 — Shoulder armour",items:[{ref:"band-face-pull",prescription:"2 × 15",type:"rp",sets:2,reps:15},{ref:"prone-y-raise",prescription:"2 × 10 (5 kg ea.)",type:"wr",sets:2,reps:10},{ref:"dead-hang",prescription:"2 × 20 sec",type:"tm",sets:2}]},
+        ],
+        2:[
+          {heading:"1 — Mobility flow (5 min)",items:[{ref:"hip-9090",prescription:"1 min continuous",type:"none"},{ref:"worlds-greatest",prescription:"3/side",type:"none"},{ref:"adductor-rockback",prescription:"8/side",type:"none"},{ref:"open-book",prescription:"8/side",type:"none"},{ref:"cat-cow",prescription:"10 reps",type:"none"}]},
+          {heading:"2 — Activation (3 min)",items:[{ref:"glute-bridge-march",prescription:"2 × 10/side",type:"none"},{ref:"band-ext-rot",prescription:"2 × 12/side",type:"none"}]},
+          {heading:"3 — Primary squat",items:[{ref:"goblet-squat",prescription:"3 × 10 @ RPE 5–6 · tempo 3-1-1-0",type:"wr",sets:3,reps:10}]},
+          {heading:"4 — Secondary hinge",items:[{ref:"rdl-bb",prescription:"3 × 10 @ RPE 5–6 · tempo 3-0-1-0",type:"wr",sets:3,reps:10}]},
+          {heading:"5 — Rotational power",items:[{ref:"cable-chop",prescription:"3 × 10/side",type:"wr",sets:6,reps:10}]},
+          {heading:"6 — Anti-rotation core",items:[{ref:"pallof-press",prescription:"3 × 30 sec/side",type:"tm",sets:6}]},
+          {heading:"7 — Hypertrophy accessory",items:[{ref:"seated-leg-curl",prescription:"3 × 12 @ RPE 7–8",type:"wr",sets:3,reps:12},{ref:"standing-calf-raise",prescription:"3 × 15",type:"wr",sets:3,reps:15}]},
+          {heading:"8 — Shoulder armour",items:[{ref:"band-face-pull",prescription:"2 × 20",type:"rp",sets:2,reps:20},{ref:"prone-y-raise",prescription:"2 × 12 (5 kg ea.)",type:"wr",sets:2,reps:12},{ref:"dead-hang",prescription:"2 × 30 sec",type:"tm",sets:2}]},
+        ],
+        3:[
+          {heading:"1 — Mobility flow (7 min)",items:[{ref:"hip-9090",prescription:"1 min continuous",type:"none"},{ref:"worlds-greatest",prescription:"3/side",type:"none"},{ref:"adductor-rockback",prescription:"8/side",type:"none"},{ref:"open-book",prescription:"8/side",type:"none"},{ref:"cat-cow",prescription:"10 reps",type:"none"}]},
+          {heading:"2 — Activation (5 min)",items:[{ref:"glute-bridge-march",prescription:"2 × 10/side",type:"none"},{ref:"band-ext-rot",prescription:"2 × 12/side",type:"none"}]},
+          {heading:"3 — Primary squat",items:[{ref:"goblet-squat",prescription:"4 × 8 @ RPE 6 · tempo 3-1-1-0",type:"wr",sets:4,reps:8}]},
+          {heading:"4 — Secondary hinge",items:[{ref:"rdl-bb",prescription:"4 × 8 @ RPE 6 · tempo 3-0-1-0",type:"wr",sets:4,reps:8}]},
+          {heading:"5 — Rotational power",items:[{ref:"cable-chop",prescription:"3 × 10/side (add load)",type:"wr",sets:6,reps:10}]},
+          {heading:"6 — Anti-rotation core",items:[{ref:"pallof-press",prescription:"3 × 40 sec/side",type:"tm",sets:6}]},
+          {heading:"7 — Hypertrophy accessory",items:[{ref:"seated-leg-curl",prescription:"3 × 15",type:"wr",sets:3,reps:15},{ref:"standing-calf-raise",prescription:"3 × 20",type:"wr",sets:3,reps:20}]},
+          {heading:"8 — Shoulder armour",items:[{ref:"band-face-pull",prescription:"3 × 15",type:"rp",sets:3,reps:15},{ref:"prone-y-raise",prescription:"3 × 10 (5 kg ea.)",type:"wr",sets:3,reps:10},{ref:"dead-hang",prescription:"2 × 40 sec",type:"tm",sets:2}]},
+        ],
+      }
+    },
+    "B":{ code:"B", name:"Session B — Upper push + Pop-up", tag:"Pop-up + shoulder armour", duration:"~65–75 min", intent:"Train the pop-up engine (hip → arms). Build the shoulders that protect you.",
+      weeklyBlocks:{
+        1:[
+          {heading:"1 — Mobility (5 min)",items:[{ref:"wall-t-opener",prescription:"1 min/side",type:"none"},{ref:"shoulder-cars",prescription:"5/side each direction",type:"none"},{ref:"wrist-circles",prescription:"1 min total",type:"none"},{ref:"pec-doorway",prescription:"30 sec/side",type:"none"}]},
+          {heading:"2 — Activation (3 min)",items:[{ref:"scap-pushup",prescription:"2 × 10",type:"none"},{ref:"band-pull-apart",prescription:"2 × 15",type:"none"},{ref:"wall-slides",prescription:"2 × 10",type:"none"}]},
+          {heading:"3 — Primary push",items:[{ref:"db-bench-neutral",prescription:"3 × 8 @ RPE 5 · tempo 3-0-1-0",type:"wr",sets:3,reps:8}]},
+          {heading:"4 — Primary pull",items:[{ref:"lat-pulldown",prescription:"3 × 10",type:"wr",sets:3,reps:10}]},
+          {heading:"5 — Explosive hip-to-push transfer",items:[{ref:"plyo-pushup-incline",prescription:"3 × 5 (teach pattern, not max effort)",type:"rp",sets:3,reps:5},{ref:"mb-scoop-throw",prescription:"3 × 5 (3 kg, for distance)",type:"ds",sets:3}]},
+          {heading:"6 — Core carry",items:[{ref:"farmer-carry",prescription:"3 × 20 m",type:"wt",sets:3}]},
+          {heading:"7 — Hypertrophy accessory",items:[{ref:"db-lateral-raise",prescription:"3 × 12",type:"wr",sets:3,reps:12},{ref:"seated-cable-row",prescription:"3 × 12",type:"wr",sets:3,reps:12}]},
+          {heading:"8 — Shoulder armour circuit",items:[{ref:"band-ext-rot",prescription:"3 × 12/side",type:"rp",sets:3,reps:12},{ref:"prone-ytw",prescription:"2 × 8 each letter (5 kg ea.)",type:"wr",sets:2,reps:8}]},
+        ],
+        2:[
+          {heading:"1 — Mobility (5 min)",items:[{ref:"wall-t-opener",prescription:"1 min/side",type:"none"},{ref:"shoulder-cars",prescription:"5/side each direction",type:"none"},{ref:"wrist-circles",prescription:"1 min total",type:"none"},{ref:"pec-doorway",prescription:"30 sec/side",type:"none"}]},
+          {heading:"2 — Activation (3 min)",items:[{ref:"scap-pushup",prescription:"2 × 10",type:"none"},{ref:"band-pull-apart",prescription:"2 × 15",type:"none"},{ref:"wall-slides",prescription:"2 × 10",type:"none"}]},
+          {heading:"3 — Primary push",items:[{ref:"db-bench-neutral",prescription:"3 × 10 @ RPE 5–6 · tempo 3-0-1-0",type:"wr",sets:3,reps:10}]},
+          {heading:"4 — Primary pull",items:[{ref:"lat-pulldown",prescription:"4 × 10",type:"wr",sets:4,reps:10}]},
+          {heading:"5 — Explosive hip-to-push transfer",items:[{ref:"plyo-pushup-incline",prescription:"3 × 6",type:"rp",sets:3,reps:6},{ref:"mb-scoop-throw",prescription:"3 × 6 (3 kg, distance)",type:"ds",sets:3}]},
+          {heading:"6 — Core carry",items:[{ref:"farmer-carry",prescription:"3 × 30 m",type:"wt",sets:3}]},
+          {heading:"7 — Hypertrophy accessory",items:[{ref:"db-lateral-raise",prescription:"3 × 12",type:"wr",sets:3,reps:12},{ref:"seated-cable-row",prescription:"3 × 12",type:"wr",sets:3,reps:12}]},
+          {heading:"8 — Shoulder armour circuit",items:[{ref:"band-ext-rot",prescription:"3 × 15/side",type:"rp",sets:3,reps:15},{ref:"prone-ytw",prescription:"2 × 10 each letter (5 kg ea.)",type:"wr",sets:2,reps:10},{ref:"bottoms-up-kb-press",prescription:"2 × 6/side (6 kg)",type:"wr",sets:4,reps:6}]},
+        ],
+        3:[
+          {heading:"1 — Mobility (7 min)",items:[{ref:"wall-t-opener",prescription:"1 min/side",type:"none"},{ref:"shoulder-cars",prescription:"5/side each direction",type:"none"},{ref:"wrist-circles",prescription:"1 min total",type:"none"},{ref:"pec-doorway",prescription:"30 sec/side",type:"none"}]},
+          {heading:"2 — Activation (5 min)",items:[{ref:"scap-pushup",prescription:"2 × 10",type:"none"},{ref:"band-pull-apart",prescription:"2 × 15",type:"none"},{ref:"wall-slides",prescription:"2 × 10",type:"none"}]},
+          {heading:"3 — Primary push",items:[{ref:"db-bench-neutral",prescription:"4 × 8 @ RPE 6 · tempo 3-0-1-0",type:"wr",sets:4,reps:8}]},
+          {heading:"4 — Primary pull",items:[{ref:"lat-pulldown",prescription:"4 × 12",type:"wr",sets:4,reps:12}]},
+          {heading:"5 — Explosive hip-to-push transfer",items:[{ref:"plyo-pushup-incline",prescription:"3 × 8",type:"rp",sets:3,reps:8},{ref:"mb-scoop-throw",prescription:"3 × 8 (3 kg, distance)",type:"ds",sets:3}]},
+          {heading:"6 — Core carry",items:[{ref:"farmer-carry",prescription:"3 × 40 m",type:"wt",sets:3}]},
+          {heading:"7 — Hypertrophy accessory",items:[{ref:"db-lateral-raise",prescription:"3 × 15",type:"wr",sets:3,reps:15},{ref:"seated-cable-row",prescription:"3 × 15",type:"wr",sets:3,reps:15}]},
+          {heading:"8 — Shoulder armour circuit",items:[{ref:"band-ext-rot",prescription:"3 × 15/side",type:"rp",sets:3,reps:15},{ref:"prone-ytw",prescription:"3 × 8 each letter (5 kg ea.)",type:"wr",sets:3,reps:8},{ref:"bottoms-up-kb-press",prescription:"2 × 8/side (6 kg)",type:"wr",sets:4,reps:8}]},
+        ],
+      }
+    },
+    "C":{ code:"C", name:"Session C — Capacity + Hypertrophy", tag:"Optional · flat-week only", duration:"~55–65 min", intent:"Paddle capacity + aesthetic volume. Only run on weeks with 0–1 surfs AND feeling fresh.",
+      weeklyBlocks:{
+        1:[
+          {heading:"1 — Mobility (3 min)",items:[{ref:"cat-cow",prescription:"10 reps",type:"none"},{ref:"open-book",prescription:"8/side",type:"none"},{ref:"hip-9090",prescription:"1 min",type:"none"}]},
+          {heading:"2 — Rower intervals",items:[{ref:"rower-intervals",prescription:"5 × 2 min @ RPE 6 / 1 min easy",type:"tm",sets:5}]},
+          {heading:"3 — Hypertrophy circuit (3 rounds)",items:[{ref:"db-incline-press",prescription:"3 × 12",type:"wr",sets:3,reps:12},{ref:"cable-face-pull",prescription:"3 × 15",type:"wr",sets:3,reps:15},{ref:"db-lateral-raise",prescription:"3 × 12",type:"wr",sets:3,reps:12},{ref:"cable-bicep-curl",prescription:"3 × 12",type:"wr",sets:3,reps:12},{ref:"rope-tricep-pushdown",prescription:"3 × 12",type:"wr",sets:3,reps:12}]},
+          {heading:"4 — Core + mobility finisher",items:[{ref:"dead-bug",prescription:"2 × 10/side",type:"rp",sets:2,reps:10},{ref:"side-plank",prescription:"2 × 30 sec/side",type:"tm",sets:4},{ref:"couch-stretch",prescription:"1 min/side",type:"none"}]},
+        ],
+        2:[
+          {heading:"1 — Mobility (3 min)",items:[{ref:"cat-cow",prescription:"10 reps",type:"none"},{ref:"open-book",prescription:"8/side",type:"none"},{ref:"hip-9090",prescription:"1 min",type:"none"}]},
+          {heading:"2 — Rower intervals",items:[{ref:"rower-intervals",prescription:"5 × 2 min @ RPE 6–7 / 1 min easy",type:"tm",sets:5}]},
+          {heading:"3 — Hypertrophy circuit (3 rounds)",items:[{ref:"db-incline-press",prescription:"3 × 12",type:"wr",sets:3,reps:12},{ref:"cable-face-pull",prescription:"3 × 15",type:"wr",sets:3,reps:15},{ref:"db-lateral-raise",prescription:"3 × 12",type:"wr",sets:3,reps:12},{ref:"cable-bicep-curl",prescription:"3 × 12",type:"wr",sets:3,reps:12},{ref:"rope-tricep-pushdown",prescription:"3 × 12",type:"wr",sets:3,reps:12}]},
+          {heading:"4 — Core + mobility finisher",items:[{ref:"dead-bug",prescription:"2 × 10/side",type:"rp",sets:2,reps:10},{ref:"side-plank",prescription:"2 × 40 sec/side",type:"tm",sets:4},{ref:"couch-stretch",prescription:"1 min/side",type:"none"}]},
+        ],
+        3:[
+          {heading:"1 — Mobility (5 min)",items:[{ref:"cat-cow",prescription:"10 reps",type:"none"},{ref:"open-book",prescription:"8/side",type:"none"},{ref:"hip-9090",prescription:"1 min",type:"none"}]},
+          {heading:"2 — Rower intervals",items:[{ref:"rower-intervals",prescription:"6 × 2 min @ RPE 7 / 1 min easy",type:"tm",sets:6}]},
+          {heading:"3 — Hypertrophy circuit (3 rounds)",items:[{ref:"db-incline-press",prescription:"3 × 15",type:"wr",sets:3,reps:15},{ref:"cable-face-pull",prescription:"3 × 15",type:"wr",sets:3,reps:15},{ref:"db-lateral-raise",prescription:"3 × 15",type:"wr",sets:3,reps:15},{ref:"cable-bicep-curl",prescription:"3 × 15",type:"wr",sets:3,reps:15},{ref:"rope-tricep-pushdown",prescription:"3 × 15",type:"wr",sets:3,reps:15}]},
+          {heading:"4 — Core + mobility finisher",items:[{ref:"dead-bug",prescription:"3 × 10/side",type:"rp",sets:3,reps:10},{ref:"side-plank",prescription:"2 × 45 sec/side",type:"tm",sets:4},{ref:"couch-stretch",prescription:"1 min/side",type:"none"}]},
+        ],
+      }
+    },
+  }
+};
+
+/* ============================================================
+   STATE
+   ============================================================ */
+const STORAGE_KEY = "surf-sc-kayan-v2";
+const defaultState = {
+  version:2, currentPhase:1, currentWeek:1, nextSession:"intake",
+  activeSession:null, logs:[], benchmarks:{week1:{},week12:{}},
+  surfJournal:[], settings:{},
+};
+let state;
+function loadState(){
+  try{
+    const r=localStorage.getItem(STORAGE_KEY);
+    if(!r) return JSON.parse(JSON.stringify(defaultState));
+    return Object.assign({},defaultState,JSON.parse(r));
+  } catch(e){ return JSON.parse(JSON.stringify(defaultState)); }
+}
+function saveState(){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); } catch(e){} }
+state = loadState();
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function itemKey(bh,idx){ return bh+"::"+idx; }
+function getBlocks(code,week){ const s=PROGRAM.sessions[code]; return code==="intake"?s.blocks:s.weeklyBlocks[week]; }
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]); }
+function fmtTime(iso){ return new Date(iso).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}); }
+function lastBestWR(ref){
+  let best=null;
+  for(const log of state.logs){ for(const e of Object.values(log.items||{})){ if(e.ref!==ref) continue; for(const s of(e.sets||[])){ const w=parseFloat(s.w),r=parseFloat(s.r); if(isFinite(w)&&isFinite(r)&&w>0&&r>0){ if(!best||w>best.w||(w===best.w&&r>best.r)) best={w,r,date:log.date.slice(0,10)}; } } } }
+  return best;
+}
+function exerciseHistory(ref){
+  const h=[];
+  for(const log of state.logs){ for(const e of Object.values(log.items||{})){ if(e.ref!==ref) continue; const v=(e.sets||[]).filter(s=>parseFloat(s.w)>0&&parseFloat(s.r)>0); if(!v.length) continue; let bW=0,bR=0; for(const s of v){ const w=parseFloat(s.w),r=parseFloat(s.r); if(w>bW||(w===bW&&r>bR)){bW=w;bR=r;} } h.push({date:log.date,bestWeight:bW,bestReps:bR}); break; } }
+  return h.sort((a,b)=>new Date(b.date)-new Date(a.date));
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+function setView(name){
+  document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+  document.getElementById("view-"+name).classList.add("active");
+  document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("active",t.dataset.view===name));
+  window.scrollTo({top:0,behavior:"instant"});
+  render(name);
+}
+document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",()=>setView(t.dataset.view)));
+function render(name){
+  if(name==="today") renderToday();
+  else if(name==="program") renderProgram();
+  else if(name==="log") renderLog();
+  else if(name==="progress") renderProgress();
+  else if(name==="surf") renderSurf();
+  else if(name==="library") renderLibrary();
+}
+
+/* ============================================================
+   TODAY VIEW
+   ============================================================ */
+function renderToday(){
+  document.getElementById("today-sub").textContent = `Phase ${PROGRAM.phase} · Week ${state.currentWeek} · ${PROGRAM.phaseName}`;
+  const c = document.getElementById("today-content");
+  c.innerHTML = "";
+
+  if(!state.activeSession){
+    const info = { code:state.nextSession, week:state.currentWeek, session:PROGRAM.sessions[state.nextSession] };
+    c.innerHTML = `
+      <div class="session-card">
+        <div class="badge">Up next · Week ${info.week}</div>
+        <h2>${esc(info.session.name)}</h2>
+        <div class="meta">${esc(info.session.tag||"")} · ${esc(info.session.duration)}</div>
+        <div class="intent">${esc(info.session.intent)}</div>
+      </div>
+      <button class="btn primary" onclick="startSession('${info.code}',${info.week})">Start session</button>
+      <p style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin:20px 0 10px">Or pick another</p>
+    `;
+    const row = document.createElement("div");
+    row.className = "picker";
+    for(const code of ["A","B","C"].filter(c=>c!==info.code)){
+      const ss = PROGRAM.sessions[code];
+      const short = ss.name.split("—").slice(1).join("—").trim()||ss.name;
+      const btn = document.createElement("button");
+      btn.className = "picker-btn";
+      btn.innerHTML = `<div class="p-label">Session ${code}</div><div class="p-val" style="font-size:13px;font-weight:600;margin-top:3px">${esc(short)}</div>`;
+      btn.onclick = () => startSession(code, state.currentWeek);
+      row.appendChild(btn);
+    }
+    c.appendChild(row);
+    const settingsBtn = document.createElement("button");
+    settingsBtn.className = "btn ghost mt16";
+    settingsBtn.textContent = "Settings & backup";
+    settingsBtn.onclick = openSettings;
+    c.appendChild(settingsBtn);
+    return;
+  }
+
+  // Active session
+  const active = state.activeSession;
+  const sess = PROGRAM.sessions[active.code];
+  const blocks = getBlocks(active.code, active.week);
+  const totalItems = blocks.reduce((a,b)=>a+b.items.length,0);
+  const doneItems = blocks.reduce((a,b)=>a+b.items.filter((_,i)=>!!(active.items[itemKey(b.heading,i)]?.done)).length,0);
+  const pct = Math.round((doneItems/Math.max(totalItems,1))*100);
+  const startTime = fmtTime(active.started);
+
+  // Sticky progress bar
+  const progBar = document.createElement("div");
+  progBar.className = "session-progress";
+  progBar.style.top = `calc(var(--safe-t) + 74px)`;
+  progBar.innerHTML = `<div class="session-progress-fill" style="width:${pct}%"></div>`;
+  c.appendChild(progBar);
+
+  // Session header
+  c.insertAdjacentHTML("afterbegin",`
+    <div class="session-card" style="margin-bottom:16px">
+      <div class="badge">Week ${active.week} · In progress · Started ${startTime}</div>
+      <h2>${esc(sess.name)}</h2>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
+        <div style="flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden">
+          <div style="height:100%;width:${pct}%;background:var(--t1);border-radius:2px;transition:width 0.4s"></div>
+        </div>
+        <span style="font-size:13px;font-weight:700;color:${pct===100?"var(--green)":"var(--t2)"}">${doneItems}/${totalItems}</span>
+      </div>
+    </div>
+  `);
+
+  let globalIdx = 0;
+  for(const block of blocks){
+    const h = document.createElement("div");
+    h.className = "block-heading";
+    h.textContent = block.heading;
+    c.appendChild(h);
+    block.items.forEach((item,idx)=>{ globalIdx++; c.appendChild(buildExBlock(active,block.heading,idx,item,globalIdx)); });
+  }
+
+  const finishBtn = document.createElement("button");
+  finishBtn.className = "btn primary mt16";
+  finishBtn.textContent = "Finish session";
+  finishBtn.onclick = finishSession;
+  c.appendChild(finishBtn);
+
+  const abandonBtn = document.createElement("button");
+  abandonBtn.className = "btn danger mt8";
+  abandonBtn.textContent = "Abandon without saving";
+  abandonBtn.onclick = abandonSession;
+  c.appendChild(abandonBtn);
+}
+
+function buildExBlock(active, bh, idx, item, globalIdx){
+  const k = itemKey(bh,idx);
+  if(!active.items[k]) active.items[k]={done:false,sets:[],benchmark:null};
+  const entry = active.items[k];
+  const ex = item.ref ? EXERCISES[item.ref] : null;
+  const name = ex ? ex.name : item.name;
+  const equip = ex ? ex.equip : null;
+  const cues = ex ? ex.cues : null;
+  const video = ex ? ex.video : null;
+
+  const wrap = document.createElement("div");
+  wrap.className = "ex-block" + (entry.done?" done":"");
+  wrap.id = "ex-"+k.replace(/[^a-z0-9]/gi,"_");
+
+  // Header
+  const header = document.createElement("div");
+  header.className = "ex-header";
+  header.innerHTML = `
+    <div class="ex-num">${globalIdx}</div>
+    <div class="ex-info">
+      <div class="ex-name">${esc(name)}</div>
+      <div class="ex-presc">${esc(item.prescription||"")}</div>
+      ${equip?`<div class="ex-equip">${esc(equip)}</div>`:""}
+    </div>
+    <div class="ex-check" id="chk-${k.replace(/[^a-z0-9]/gi,"_")}">${entry.done?checkSVG():""}</div>
+  `;
+  header.querySelector(".ex-check").addEventListener("click",e=>{ e.stopPropagation(); toggleDone(k); });
+  header.addEventListener("click",()=>{ body.style.display = body.style.display==="none"?"block":"none"; });
+  wrap.appendChild(header);
+
+  // Body (hidden by default)
+  const body = document.createElement("div");
+  body.className = "ex-body";
+  body.style.display = "none";
+
+  if(cues){
+    const cueToggle = document.createElement("button");
+    cueToggle.className = "ex-cue-toggle";
+    cueToggle.textContent = "Show coach cue";
+    const cueBox = document.createElement("div");
+    cueBox.className = "ex-cue";
+    cueBox.innerHTML = `<div class="ex-cue-label">Coach cue</div>${esc(cues)}`;
+    cueBox.style.display = "none";
+    cueToggle.addEventListener("click",()=>{
+      const open = cueBox.style.display!=="none";
+      cueBox.style.display = open?"none":"block";
+      cueToggle.textContent = open?"Show coach cue":"Hide coach cue";
+    });
+    body.appendChild(cueToggle);
+    body.appendChild(cueBox);
+  }
+  if(video){
+    const vLink = document.createElement("a");
+    vLink.href = video; vLink.target = "_blank"; vLink.rel = "noopener";
+    vLink.className = "ex-video-link";
+    vLink.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg> Watch video`;
+    body.appendChild(vLink);
+  }
+
+  if(item.type==="wr")  body.appendChild(buildSetsWR(entry,item,k));
+  else if(item.type==="tm") body.appendChild(buildSetsTime(entry,item,k));
+  else if(item.type==="rp") body.appendChild(buildSetsReps(entry,item,k));
+  else if(item.type==="ds") body.appendChild(buildSetsDist(entry,item,k));
+  else if(item.type==="wt") body.appendChild(buildSetsWT(entry,item,k));
+  else if(item.type==="benchmark") body.appendChild(buildBenchmark(active,entry,item,k));
+  else {
+    const note = document.createElement("p");
+    note.style.cssText = "font-size:14px;color:var(--t2);margin-bottom:12px";
+    note.textContent = "Mark complete when done.";
+    body.appendChild(note);
+  }
+
+  const doneBtn = document.createElement("button");
+  doneBtn.className = "mark-done-btn" + (entry.done?" done":"");
+  doneBtn.innerHTML = entry.done
+    ? `${checkSVG()} Completed`
+    : `<svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg> Mark done`;
+  doneBtn.addEventListener("click",()=>toggleDone(k));
+  body.appendChild(doneBtn);
+
+  wrap.appendChild(body);
+  return wrap;
+}
+
+function checkSVG(){
+  return `<svg viewBox="0 0 24 24" width="14" height="14" stroke="currentColor" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="5 13 9 17 19 7"/></svg>`;
+}
+
+function toggleDone(k){
+  if(!state.activeSession) return;
+  const e = state.activeSession.items[k];
+  if(!e) return;
+  e.done = !e.done;
+  saveState();
+  renderToday();
+}
+
+/* ─── SET BUILDERS ─── */
+function makeInput(type,mode,placeholder,val){
+  const i = document.createElement("input");
+  i.type=type; i.inputMode=mode; i.placeholder=placeholder; i.value=val||"";
+  i.className="set-input";
+  return i;
+}
+function makeDelBtn(){
+  const b=document.createElement("button");
+  b.className="set-del"; b.textContent="×"; b.type="button";
+  return b;
+}
+
+function buildSetsWR(entry,item,k){
+  const n=item.sets||3;
+  while(entry.sets.length<n) entry.sets.push({w:"",r:"",rpe:""});
+  const wrap=document.createElement("div");
+  const pr=item.ref?lastBestWR(item.ref):null;
+  if(pr){ const h=document.createElement("div"); h.className="pr-hint"; h.innerHTML=`<svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/></svg> Last best: ${pr.w} kg × ${pr.r} &nbsp;·&nbsp; ${pr.date}`; wrap.appendChild(h); }
+  const tbl=document.createElement("table"); tbl.className="set-table";
+  tbl.innerHTML=`<tr class="set-header"><td class="col-num"></td><td class="col-main">kg</td><td class="col-sub">reps</td><td class="col-rpe">RPE</td><td class="col-del"></td></tr>`;
+  const tbody=document.createElement("tbody"); tbl.appendChild(tbody);
+  const redraw=()=>{ tbody.innerHTML=""; entry.sets.forEach((set,i)=>{ const tr=document.createElement("tr"); const wI=makeInput("number","decimal","—",set.w); wI.addEventListener("input",e=>{set.w=e.target.value;saveState();}); const rI=makeInput("number","numeric",item.reps||"—",set.r); rI.addEventListener("input",e=>{set.r=e.target.value;saveState();}); const rpeI=makeInput("number","decimal","—",set.rpe); rpeI.addEventListener("input",e=>{set.rpe=e.target.value;saveState();}); const del=makeDelBtn(); del.onclick=()=>{entry.sets.splice(i,1);saveState();redraw();}; tr.innerHTML=`<td class="set-num-cell">S${i+1}</td>`; [wI,rI,rpeI].forEach(el=>{const td=document.createElement("td");td.style.padding="0 3px";td.appendChild(el);tr.appendChild(td);}); const td=document.createElement("td");td.appendChild(del);tr.appendChild(td); tbody.appendChild(tr); }); };
+  redraw();
+  const add=document.createElement("button"); add.className="add-set-btn"; add.textContent="+ Add set"; add.type="button";
+  add.onclick=()=>{entry.sets.push({w:"",r:"",rpe:""});saveState();redraw();};
+  wrap.appendChild(tbl); wrap.appendChild(add);
+  return wrap;
+}
+
+function buildSetsTime(entry,item,k){
+  const n=item.sets||2;
+  while(entry.sets.length<n) entry.sets.push({t:""});
+  const wrap=document.createElement("div");
+  const tbl=document.createElement("table"); tbl.className="set-table";
+  tbl.innerHTML=`<tr class="set-header"><td class="col-num"></td><td>seconds</td><td></td><td></td><td class="col-del"></td></tr>`;
+  const tbody=document.createElement("tbody"); tbl.appendChild(tbody);
+  const redraw=()=>{ tbody.innerHTML=""; entry.sets.forEach((set,i)=>{ const tr=document.createElement("tr"); const tI=makeInput("number","numeric","sec",set.t); tI.addEventListener("input",e=>{set.t=e.target.value;saveState();}); const del=makeDelBtn(); del.onclick=()=>{entry.sets.splice(i,1);saveState();redraw();}; tr.innerHTML=`<td class="set-num-cell">S${i+1}</td>`; const td=document.createElement("td"); td.colSpan=3; td.style.padding="0 3px"; td.appendChild(tI); tr.appendChild(td); const td2=document.createElement("td");td2.appendChild(del);tr.appendChild(td2); tbody.appendChild(tr); }); };
+  redraw();
+  const add=document.createElement("button"); add.className="add-set-btn"; add.textContent="+ Add set"; add.type="button";
+  add.onclick=()=>{entry.sets.push({t:""});saveState();redraw();};
+  wrap.appendChild(tbl); wrap.appendChild(add);
+  return wrap;
+}
+
+function buildSetsReps(entry,item,k){
+  const n=item.sets||2;
+  while(entry.sets.length<n) entry.sets.push({r:""});
+  const wrap=document.createElement("div");
+  const tbl=document.createElement("table"); tbl.className="set-table";
+  tbl.innerHTML=`<tr class="set-header"><td class="col-num"></td><td>reps</td><td></td><td></td><td class="col-del"></td></tr>`;
+  const tbody=document.createElement("tbody"); tbl.appendChild(tbody);
+  const redraw=()=>{ tbody.innerHTML=""; entry.sets.forEach((set,i)=>{ const tr=document.createElement("tr"); const rI=makeInput("number","numeric",item.reps||"reps",set.r); rI.addEventListener("input",e=>{set.r=e.target.value;saveState();}); const del=makeDelBtn(); del.onclick=()=>{entry.sets.splice(i,1);saveState();redraw();}; tr.innerHTML=`<td class="set-num-cell">S${i+1}</td>`; const td=document.createElement("td"); td.colSpan=3; td.style.padding="0 3px"; td.appendChild(rI); tr.appendChild(td); const td2=document.createElement("td");td2.appendChild(del);tr.appendChild(td2); tbody.appendChild(tr); }); };
+  redraw();
+  const add=document.createElement("button"); add.className="add-set-btn"; add.textContent="+ Add set"; add.type="button";
+  add.onclick=()=>{entry.sets.push({r:""});saveState();redraw();};
+  wrap.appendChild(tbl); wrap.appendChild(add);
+  return wrap;
+}
+
+function buildSetsDist(entry,item,k){
+  const n=item.sets||3;
+  while(entry.sets.length<n) entry.sets.push({d:""});
+  const wrap=document.createElement("div");
+  const tbl=document.createElement("table"); tbl.className="set-table";
+  tbl.innerHTML=`<tr class="set-header"><td class="col-num"></td><td>metres</td><td></td><td></td><td class="col-del"></td></tr>`;
+  const tbody=document.createElement("tbody"); tbl.appendChild(tbody);
+  const redraw=()=>{ tbody.innerHTML=""; entry.sets.forEach((set,i)=>{ const tr=document.createElement("tr"); const dI=makeInput("number","decimal","m",set.d); dI.addEventListener("input",e=>{set.d=e.target.value;saveState();}); const del=makeDelBtn(); del.onclick=()=>{entry.sets.splice(i,1);saveState();redraw();}; tr.innerHTML=`<td class="set-num-cell">S${i+1}</td>`; const td=document.createElement("td"); td.colSpan=3; td.style.padding="0 3px"; td.appendChild(dI); tr.appendChild(td); const td2=document.createElement("td");td2.appendChild(del);tr.appendChild(td2); tbody.appendChild(tr); }); };
+  redraw();
+  const add=document.createElement("button"); add.className="add-set-btn"; add.textContent="+ Add set"; add.type="button";
+  add.onclick=()=>{entry.sets.push({d:""});saveState();redraw();};
+  wrap.appendChild(tbl); wrap.appendChild(add);
+  return wrap;
+}
+
+function buildSetsWT(entry,item,k){
+  const n=item.sets||3;
+  while(entry.sets.length<n) entry.sets.push({w:"",d:""});
+  const wrap=document.createElement("div");
+  const tbl=document.createElement("table"); tbl.className="set-table";
+  tbl.innerHTML=`<tr class="set-header"><td class="col-num"></td><td>kg ea.</td><td>metres</td><td></td><td class="col-del"></td></tr>`;
+  const tbody=document.createElement("tbody"); tbl.appendChild(tbody);
+  const redraw=()=>{ tbody.innerHTML=""; entry.sets.forEach((set,i)=>{ const tr=document.createElement("tr"); const wI=makeInput("number","decimal","—",set.w); wI.addEventListener("input",e=>{set.w=e.target.value;saveState();}); const dI=makeInput("number","numeric","m",set.d); dI.addEventListener("input",e=>{set.d=e.target.value;saveState();}); const del=makeDelBtn(); del.onclick=()=>{entry.sets.splice(i,1);saveState();redraw();}; tr.innerHTML=`<td class="set-num-cell">S${i+1}</td>`; [wI,dI].forEach(el=>{const td=document.createElement("td");td.style.padding="0 3px";td.appendChild(el);tr.appendChild(td);}); const td=document.createElement("td"); tr.appendChild(td); const td2=document.createElement("td");td2.appendChild(del);tr.appendChild(td2); tbody.appendChild(tr); }); };
+  redraw();
+  const add=document.createElement("button"); add.className="add-set-btn"; add.textContent="+ Add set"; add.type="button";
+  add.onclick=()=>{entry.sets.push({w:"",d:""});saveState();redraw();};
+  wrap.appendChild(tbl); wrap.appendChild(add);
+  return wrap;
+}
+
+function buildBenchmark(active,entry,item,k){
+  const wrap=document.createElement("div");
+  const hint=document.createElement("p"); hint.style.cssText="font-size:13px;color:var(--t2);margin-bottom:10px"; hint.textContent=`Best of 3 attempts — record your best. Unit: ${item.unit}`;
+  const inp=makeInput("number","decimal",`Best (${item.unit})`,entry.benchmark||"");
+  inp.style.fontSize="20px"; inp.style.fontWeight="700"; inp.style.maxWidth="160px";
+  inp.addEventListener("input",e=>{
+    entry.benchmark=e.target.value;
+    const bucket=active.code==="intake"?"week1":(active.week===12?"week12":"week1");
+    state.benchmarks[bucket][item.benchmark]=e.target.value;
+    saveState();
+  });
+  wrap.appendChild(hint); wrap.appendChild(inp);
+  return wrap;
+}
+
+/* ─── SESSION CONTROL ─── */
+function startSession(code,week){
+  state.activeSession={code,week,started:new Date().toISOString(),items:{}};
+  saveState(); renderToday();
+}
+
+function finishSession(){
+  if(!state.activeSession) return;
+  const active=state.activeSession;
+  const sess=PROGRAM.sessions[active.code];
+  const blocks=getBlocks(active.code,active.week);
+  const cleaned={};
+  blocks.forEach(block=>{ block.items.forEach((item,idx)=>{ const k=itemKey(block.heading,idx); const e=active.items[k]; if(!e) return; cleaned[k]=Object.assign({},e,{ref:item.ref||null,name:item.ref?EXERCISES[item.ref].name:item.name,type:item.type,prescription:item.prescription}); }); });
+  const record={id:"log_"+Date.now(),date:new Date().toISOString(),code:active.code,sessionName:sess.name,phase:PROGRAM.phase,week:active.week,items:cleaned};
+  state.logs.unshift(record);
+  let next=state.nextSession;
+  if(active.code==="intake") next="B";
+  else if(active.code==="A") next="B";
+  else if(active.code==="B"){ next="A"; _maybeAdvanceWeek(); }
+  state.nextSession=next; state.activeSession=null; saveState();
+  alert("Session logged. Nice work. 🤙");
+  renderToday();
+}
+
+function _maybeAdvanceWeek(){
+  const wk=state.logs.filter(l=>l.week===state.currentWeek&&l.phase===PROGRAM.phase&&l.code!=="C"&&l.code!=="intake");
+  if(wk.some(l=>l.code==="A")&&wk.some(l=>l.code==="B")&&state.currentWeek<PROGRAM.weeks){
+    if(confirm(`Both A and B done this week. Advance to Week ${state.currentWeek+1}?`)) state.currentWeek++;
+  }
+}
+
+function abandonSession(){
+  if(!confirm("Abandon without saving? All entered data is lost.")) return;
+  state.activeSession=null; saveState(); renderToday();
+}
+
+/* ============================================================
+   PROGRAM VIEW
+   ============================================================ */
+function renderProgram(){
+  const c=document.getElementById("program-content");
+  c.innerHTML=`
+    <div class="session-card">
+      <div class="badge">Phase ${PROGRAM.phase}</div>
+      <h2>${esc(PROGRAM.phaseName)}</h2>
+      <div class="meta">Weeks 1–${PROGRAM.weeks} · Current: Week ${state.currentWeek}</div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-label">Phase principles</div>
+      <ul style="margin-top:8px;padding-left:18px;color:var(--t2);font-size:14px;line-height:1.9">
+        <li>RPE 5–6 only — leave 4–5 reps in reserve.</li>
+        <li>Slow eccentrics — 3-sec descent on primary lifts.</li>
+        <li>Full range of motion. No short reps.</li>
+        <li>Shoulder armour every session. Non-negotiable.</li>
+        <li>Progress reps first, then load.</li>
+      </ul>
+    </div>
+  `;
+  for(const code of ["intake","A","B","C"]){
+    const sess=PROGRAM.sessions[code];
+    const card=document.createElement("div");
+    card.className="card pressable";
+    card.innerHTML=`
+      <div class="row between">
+        <div>
+          <div class="card-label">${code==="intake"?"Intake":("Session "+code)}</div>
+          <div class="card-title">${esc(sess.name.split("—").slice(1).join("—").trim()||sess.name)}</div>
+          <div class="card-sub">${esc(sess.tag||"")} · ${esc(sess.duration)}</div>
+        </div>
+        <svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--t3)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+      </div>
+    `;
+    card.onclick=()=>openSessionModal(code);
+    c.appendChild(card);
+  }
+}
+
+function openSessionModal(code){
+  const sess=PROGRAM.sessions[code];
+  document.getElementById("modal-title").textContent=sess.name;
+  const b=document.getElementById("modal-body");
+  b.innerHTML=`<p style="font-size:14px;color:var(--t2);margin-bottom:16px">${esc(sess.intent)}</p>`;
+  if(code==="intake"){
+    renderSessionBlocks(b,sess.blocks);
+  } else {
+    const weekRow=document.createElement("div"); weekRow.className="picker";
+    let selW=Math.min(state.currentWeek,PROGRAM.weeks);
+    const contentWrap=document.createElement("div");
+    const renderW=(w)=>{ contentWrap.innerHTML=""; renderSessionBlocks(contentWrap,sess.weeklyBlocks[w]); };
+    for(let w=1;w<=3;w++){
+      const btn=document.createElement("button"); btn.className="picker-btn"+(w===selW?" active":"");
+      btn.innerHTML=`<div class="p-label">Week</div><div class="p-val">${w}</div>`;
+      btn.onclick=()=>{ selW=w; weekRow.querySelectorAll(".picker-btn").forEach(x=>x.classList.remove("active")); btn.classList.add("active"); renderW(w); };
+      weekRow.appendChild(btn);
+    }
+    b.appendChild(weekRow);
+    b.appendChild(contentWrap);
+    renderW(selW);
+  }
+  openModal();
+}
+
+function renderSessionBlocks(container,blocks){
+  for(const block of blocks){
+    const h=document.createElement("div"); h.className="card-label"; h.style.cssText="margin-top:14px;margin-bottom:6px"; h.textContent=block.heading;
+    container.appendChild(h);
+    for(const item of block.items){
+      const name=item.ref?EXERCISES[item.ref].name:item.name;
+      const equip=item.ref?EXERCISES[item.ref].equip:null;
+      const card=document.createElement("div"); card.className="card"; card.style.marginBottom="7px";
+      card.innerHTML=`<div class="card-title" style="font-size:15px">${esc(name)}</div><div class="card-sub">${esc(item.prescription)}</div>${equip?`<div style="font-size:11px;color:var(--t3);margin-top:3px">${esc(equip)}</div>`:""}`;
+      container.appendChild(card);
+    }
+  }
+}
+
+/* ============================================================
+   LOG VIEW
+   ============================================================ */
+function renderLog(){
+  const c=document.getElementById("log-content");
+  if(state.logs.length===0){ c.innerHTML=`<div class="empty"><div class="empty-icon">◼</div><div class="empty-text">No sessions logged yet</div><div class="empty-sub">Complete a session in Today to see it here.</div></div>`; return; }
+  c.innerHTML="";
+  for(const log of state.logs){
+    const d=new Date(log.date);
+    const done=Object.values(log.items).filter(i=>i.done).length;
+    const total=Object.keys(log.items).length;
+    const item=document.createElement("div"); item.className="log-item";
+    item.innerHTML=`
+      <div>
+        <div class="log-title">${esc(log.sessionName)}</div>
+        <div class="log-date">Week ${log.week} · ${d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})} · ${d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</div>
+      </div>
+      <div class="log-badge">${done}/${total}</div>
+    `;
+    item.onclick=()=>openLogModal(log);
+    c.appendChild(item);
+  }
+}
+
+function openLogModal(log){
+  document.getElementById("modal-title").textContent=log.sessionName;
+  const b=document.getElementById("modal-body");
+  const d=new Date(log.date);
+  b.innerHTML=`<p style="font-size:13px;color:var(--t2);margin-bottom:16px">${d.toLocaleDateString([],{weekday:"long",year:"numeric",month:"short",day:"numeric"})} · Week ${log.week}</p>`;
+  for(const[k,entry] of Object.entries(log.items)){
+    const card=document.createElement("div"); card.className="card"; card.style.marginBottom="7px";
+    const sets=(entry.sets||[]).filter(s=>Object.values(s).some(v=>v!==""));
+    const setsStr=sets.length?sets.map((s,i)=>{ if(entry.type==="wr") return `S${i+1}: ${s.w||"—"} kg × ${s.r||"—"}${s.rpe?` @${s.rpe}`:""}`; if(entry.type==="tm") return `S${i+1}: ${s.t||"—"} sec`; if(entry.type==="rp") return `S${i+1}: ${s.r||"—"}`; if(entry.type==="ds") return `S${i+1}: ${s.d||"—"} m`; if(entry.type==="wt") return `S${i+1}: ${s.w||"—"} kg × ${s.d||"—"} m`; return ""; }).join(" · "):"";
+    card.innerHTML=`
+      <div class="row between" style="margin-bottom:4px">
+        <div class="card-title" style="font-size:14px">${esc(entry.name||"(unnamed)")}</div>
+        <span class="chip ${entry.done?"chip-green":"chip-default"}" style="font-size:11px">${entry.done?"Done":"Skipped"}</span>
+      </div>
+      <div class="card-sub" style="font-size:12px">${esc(entry.prescription||"")}</div>
+      ${setsStr?`<div style="font-size:12px;color:var(--t2);margin-top:5px">${esc(setsStr)}</div>`:""}
+      ${entry.benchmark?`<div style="font-size:13px;color:var(--green);font-weight:700;margin-top:5px">→ ${esc(entry.benchmark)}</div>`:""}
+    `;
+    b.appendChild(card);
+  }
+  const del=document.createElement("button"); del.className="btn danger mt16"; del.textContent="Delete this entry";
+  del.onclick=()=>{ if(!confirm("Delete? Can't be undone.")) return; state.logs=state.logs.filter(l=>l.id!==log.id); saveState(); closeModal(); renderLog(); };
+  b.appendChild(del);
+  openModal();
+}
+
+/* ============================================================
+   PROGRESS VIEW
+   ============================================================ */
+function renderProgress(){
+  const c=document.getElementById("progress-content");
+  const total=state.logs.filter(l=>l.code!=="intake").length;
+  const thisWk=state.logs.filter(l=>l.week===state.currentWeek&&l.phase===PROGRAM.phase).length;
+  c.innerHTML=`
+    <div class="stat-grid">
+      <div class="stat-card"><div class="s-label">Total sessions</div><div class="s-val">${total}</div></div>
+      <div class="stat-card"><div class="s-label">Week ${state.currentWeek}</div><div class="s-val">${thisWk}</div></div>
+    </div>
+    <div class="card-label" style="margin-bottom:10px">Power benchmarks</div>
+  `;
+  const bCard=document.createElement("div"); bCard.className="card";
+  bCard.innerHTML=`<div class="bench-row" style="padding-top:0"><span class="b-name" style="color:var(--t3);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase">Test</span><span class="bench-head">Wk 1</span><span class="bench-head">Wk 12</span></div>`;
+  [{name:"Standing broad jump",key:"broad_jump",unit:"cm"},{name:"Rot. throw (L)",key:"rot_throw_l",unit:"m"},{name:"Rot. throw (R)",key:"rot_throw_r",unit:"m"},{name:"Box jump max",key:"box_jump",unit:"in"}].forEach(b=>{
+    const w1=state.benchmarks.week1[b.key], w12=state.benchmarks.week12[b.key];
+    const row=document.createElement("div"); row.className="bench-row";
+    row.innerHTML=`<span class="b-name">${esc(b.name)}</span><span class="bench-val ${w1?"":"empty"}">${w1?w1+" "+b.unit:"—"}</span><span class="bench-val ${w12?"":"empty"}">${w12?w12+" "+b.unit:"—"}</span>`;
+    bCard.appendChild(row);
+  });
+  c.appendChild(bCard);
+  const top=["goblet-squat","rdl-bb","db-bench-neutral","lat-pulldown","seated-cable-row","db-lateral-raise"];
+  let hasStrength=false;
+  for(const ref of top){
+    const history=exerciseHistory(ref);
+    if(!history.length) continue;
+    hasStrength=true;
+    const latest=history[0]; const first=history[history.length-1];
+    const dW=(latest.bestWeight-first.bestWeight);
+    const card=document.createElement("div"); card.className="card";
+    card.innerHTML=`
+      <div class="card-title" style="font-size:15px;margin-bottom:8px">${esc(EXERCISES[ref].name)}</div>
+      <div class="row between">
+        <span style="font-size:13px;color:var(--t2)">Latest: ${latest.bestWeight} kg × ${latest.bestReps}</span>
+        ${history.length>1?`<span style="font-size:13px;font-weight:700;color:${dW>=0?"var(--green)":"var(--red)"}">${dW>=0?"+":""}${dW} kg</span>`:`<span class="chip chip-default" style="font-size:11px">Baseline</span>`}
+      </div>
+      <div style="font-size:12px;color:var(--t3);margin-top:5px">${history.length} session${history.length>1?"s":""} logged</div>
+    `;
+    c.appendChild(card);
+  }
+  if(!hasStrength&&total===0){ c.insertAdjacentHTML("beforeend",`<div class="empty"><div class="empty-icon">↑</div><div class="empty-text">No data yet</div><div class="empty-sub">Run the intake session to set baselines.</div></div>`); }
+}
+
+/* ============================================================
+   SURF VIEW
+   ============================================================ */
+function renderSurf(){
+  const c=document.getElementById("surf-content");
+  c.innerHTML="";
+  const addBtn=document.createElement("button"); addBtn.className="btn primary"; addBtn.style.marginBottom="16px"; addBtn.textContent="+ Log a surf"; addBtn.onclick=()=>openSurfForm(null);
+  c.appendChild(addBtn);
+  const sorted=[...state.surfJournal].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  if(!sorted.length){ c.insertAdjacentHTML("beforeend",`<div class="empty"><div class="empty-icon">~</div><div class="empty-text">No surfs logged</div><div class="empty-sub">One line per session. It adds up.</div></div>`); return; }
+  let curMonth=null;
+  for(const s of sorted){
+    const d=new Date(s.date);
+    const mk=d.toLocaleDateString([],{year:"numeric",month:"long"});
+    if(mk!==curMonth){ const h=document.createElement("div"); h.className="month-hdr"; h.textContent=mk; c.appendChild(h); curMonth=mk; }
+    const item=document.createElement("div"); item.className="surf-item";
+    item.innerHTML=`
+      <div class="surf-top"><span>${d.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})}</span><span>${esc(s.spot||"")}</span></div>
+      ${s.conditions?`<div class="surf-cond">${esc(s.conditions)}</div>`:""}
+      <div class="surf-chips">
+        <span class="surf-chip">${s.hours||"?"} hr</span>
+        <span class="surf-chip">${s.waves||"?"} waves</span>
+        <span class="surf-chip felt">${s.felt||"?"}/5 feeling</span>
+      </div>
+      ${s.note?`<div class="surf-note">${esc(s.note)}</div>`:""}
+    `;
+    item.onclick=()=>openSurfForm(s);
+    c.appendChild(item);
+  }
+}
+
+function openSurfForm(existing){
+  const isEdit=!!(existing&&existing.id);
+  document.getElementById("modal-title").textContent=isEdit?"Edit surf":"Log a surf";
+  const b=document.getElementById("modal-body");
+  const data=isEdit?{...existing}:{id:"surf_"+Date.now(),date:new Date().toISOString().slice(0,10),spot:"",hours:"",waves:"",conditions:"",felt:3,note:""};
+  b.innerHTML="";
+  const fg=(label,input)=>{ const g=document.createElement("div"); g.className="form-group"; g.innerHTML=`<label class="form-label">${label}</label>`; g.appendChild(input); return g; };
+  const inp=(type,mode,placeholder,val,cb)=>{ const i=document.createElement("input"); i.type=type; i.className="form-input"; i.inputMode=mode; i.placeholder=placeholder; i.value=val||""; i.addEventListener("input",e=>cb(e.target.value)); return i; };
+
+  b.appendChild(fg("Date",inp("date","","",data.date,v=>data.date=v)));
+  const sel=document.createElement("select"); sel.className="form-input";
+  ["","Alex Headlands","Maroochydore","Kawana","Other"].forEach(s=>{ const o=document.createElement("option"); o.value=s; o.textContent=s||"— pick spot —"; if(s===data.spot) o.selected=true; sel.appendChild(o); });
+  sel.addEventListener("change",e=>data.spot=e.target.value);
+  b.appendChild(fg("Spot",sel));
+  b.appendChild(fg("Hours in water",inp("number","decimal","1.0",data.hours,v=>data.hours=v)));
+  b.appendChild(fg("Waves caught",inp("number","numeric","10",data.waves,v=>data.waves=v)));
+  b.appendChild(fg("Conditions",inp("text","","3ft ESE, light offshore, mid tide",data.conditions,v=>data.conditions=v)));
+
+  const feltG=document.createElement("div"); feltG.className="form-group";
+  feltG.innerHTML=`<label class="form-label">How it felt (1–5)</label>`;
+  const rr=document.createElement("div"); rr.className="rating-row";
+  for(let i=1;i<=5;i++){ const btn=document.createElement("button"); btn.className="rating-btn"+(data.felt===i?" active":""); btn.textContent=i; btn.type="button"; btn.onclick=()=>{ data.felt=i; rr.querySelectorAll(".rating-btn").forEach((b,idx)=>b.classList.toggle("active",idx+1===i)); }; rr.appendChild(btn); }
+  feltG.appendChild(rr); b.appendChild(feltG);
+
+  const ta=document.createElement("textarea"); ta.className="form-input"; ta.placeholder="e.g. open-shoulder cutback, committing earlier"; ta.value=data.note||""; ta.addEventListener("input",e=>data.note=e.target.value);
+  b.appendChild(fg("What you worked on",ta));
+
+  const save=document.createElement("button"); save.className="btn primary mt12"; save.textContent="Save";
+  save.onclick=()=>{ if(isEdit) state.surfJournal=state.surfJournal.map(s=>s.id===data.id?data:s); else state.surfJournal.unshift(data); saveState(); closeModal(); renderSurf(); };
+  b.appendChild(save);
+  if(isEdit){ const del=document.createElement("button"); del.className="btn danger mt8"; del.textContent="Delete"; del.onclick=()=>{ if(!confirm("Delete this surf?")) return; state.surfJournal=state.surfJournal.filter(s=>s.id!==data.id); saveState(); closeModal(); renderSurf(); }; b.appendChild(del); }
+  openModal();
+}
+
+/* ============================================================
+   LIBRARY VIEW
+   ============================================================ */
+function renderLibrary(){
+  const c=document.getElementById("library-content");
+  c.innerHTML=`<input type="search" class="lib-search" placeholder="Search exercises…" id="lib-search-input" value="">`;
+  const list=document.createElement("div"); list.id="lib-list"; c.appendChild(list);
+  document.getElementById("lib-search-input").addEventListener("input",e=>renderLibList(e.target.value));
+  renderLibList("");
+}
+
+function renderLibList(q){
+  const wrap=document.getElementById("lib-list"); wrap.innerHTML="";
+  const lower=q.toLowerCase().trim();
+  const byCat={};
+  for(const[ref,ex] of Object.entries(EXERCISES)){
+    if(lower&&!(ex.name.toLowerCase().includes(lower)||ex.cat.toLowerCase().includes(lower))) continue;
+    if(!byCat[ex.cat]) byCat[ex.cat]=[];
+    byCat[ex.cat].push([ref,ex]);
+  }
+  const cats=Object.keys(byCat).sort();
+  if(!cats.length){ wrap.innerHTML=`<div class="empty"><div class="empty-text">No matches</div></div>`; return; }
+  for(const cat of cats){
+    const h=document.createElement("div"); h.className="lib-cat"; h.textContent=cat; wrap.appendChild(h);
+    for(const[ref,ex] of byCat[cat]){
+      const item=document.createElement("div"); item.className="lib-item";
+      item.innerHTML=`<div><div class="lib-name">${esc(ex.name)}</div></div><div class="lib-equip">${esc(ex.equip)}</div>`;
+      item.onclick=()=>openExerciseModal(ref);
+      wrap.appendChild(item);
+    }
+  }
+}
+
+function openExerciseModal(ref){
+  const ex=EXERCISES[ref];
+  document.getElementById("modal-title").textContent=ex.name;
+  const b=document.getElementById("modal-body");
+  b.innerHTML="";
+  b.innerHTML=`
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
+      <span class="chip chip-default">${esc(ex.cat)}</span>
+      <span class="chip chip-default">${esc(ex.equip)}</span>
+    </div>
+    <div class="card-label">Coach cue</div>
+    <p style="font-size:15px;line-height:1.6;color:var(--t1);margin-top:6px;margin-bottom:16px">${esc(ex.cues)}</p>
+    <a href="${ex.video}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--blue);text-decoration:none">
+      <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+      Watch video tutorial
+    </a>
+  `;
+  const history=exerciseHistory(ref);
+  if(history.length){
+    const hdr=document.createElement("div"); hdr.className="card-label"; hdr.style.marginTop="20px"; hdr.textContent="Your history";
+    b.appendChild(hdr);
+    for(const h of history.slice(0,5)){
+      const card=document.createElement("div"); card.className="card"; card.style.cssText="margin-bottom:6px;padding:12px 14px";
+      card.innerHTML=`<div style="font-size:12px;color:var(--t2)">${new Date(h.date).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"})}</div><div style="font-size:15px;font-weight:600;margin-top:2px">Best: ${h.bestWeight} kg × ${h.bestReps}</div>`;
+      b.appendChild(card);
+    }
+  }
+  openModal();
+}
+
+/* ============================================================
+   SETTINGS
+   ============================================================ */
+function openSettings(){
+  document.getElementById("modal-title").textContent="Settings";
+  const b=document.getElementById("modal-body");
+  b.innerHTML=`
+    <div class="card-label">Week</div>
+    <p style="font-size:13px;color:var(--t2);margin-bottom:10px">Phase ${state.currentPhase} · Week ${state.currentWeek}</p>
+  `;
+  const wkRow=document.createElement("div"); wkRow.className="btn-row"; wkRow.style.marginBottom="20px";
+  const prevBtn=document.createElement("button"); prevBtn.className="btn ghost"; prevBtn.textContent="← Previous week";
+  prevBtn.onclick=()=>{ if(state.currentWeek>1){state.currentWeek--;saveState();openSettings();renderToday();} };
+  const nextBtn=document.createElement("button"); nextBtn.className="btn ghost"; nextBtn.textContent="Next week →";
+  nextBtn.onclick=()=>{ if(state.currentWeek<PROGRAM.weeks){state.currentWeek++;saveState();openSettings();renderToday();} };
+  wkRow.appendChild(prevBtn); wkRow.appendChild(nextBtn); b.appendChild(wkRow);
+
+  b.insertAdjacentHTML("beforeend",`<div class="card-label" style="margin-bottom:8px">Next session</div>`);
+  const ssRow=document.createElement("div"); ssRow.className="picker";
+  for(const code of ["A","B","C"]){
+    const btn=document.createElement("button"); btn.className="picker-btn"+(state.nextSession===code?" active":"");
+    btn.innerHTML=`<div class="p-label">Session</div><div class="p-val">${code}</div>`;
+    btn.onclick=()=>{ state.nextSession=code; saveState(); openSettings(); renderToday(); };
+    ssRow.appendChild(btn);
+  }
+  b.appendChild(ssRow);
+
+  b.insertAdjacentHTML("beforeend",`<div class="divider"></div><div class="card-label" style="margin-bottom:6px">Backup</div><p style="font-size:13px;color:var(--t2);margin-bottom:12px">Data lives only in this browser. Export JSON to back up or move to a new device.</p>`);
+  const bkpRow=document.createElement("div"); bkpRow.className="btn-row";
+  const expBtn=document.createElement("button"); expBtn.className="btn ghost"; expBtn.textContent="Export JSON"; expBtn.onclick=exportData;
+  const impBtn=document.createElement("button"); impBtn.className="btn ghost"; impBtn.textContent="Import JSON"; impBtn.onclick=importData;
+  bkpRow.appendChild(expBtn); bkpRow.appendChild(impBtn); b.appendChild(bkpRow);
+
+  b.insertAdjacentHTML("beforeend",`<div class="divider"></div>`);
+  const rstBtn=document.createElement("button"); rstBtn.className="btn danger"; rstBtn.textContent="Reset all data";
+  rstBtn.onclick=()=>{ if(!confirm("Delete ALL data?")) return; if(!confirm("Really reset? No undo.")) return; localStorage.removeItem(STORAGE_KEY); state=loadState(); closeModal(); renderToday(); };
+  b.appendChild(rstBtn);
+  b.insertAdjacentHTML("beforeend",`<p style="font-size:11px;color:var(--t3);margin-top:16px">Logs: ${state.logs.length} · Surfs: ${state.surfJournal.length} · v2</p>`);
+  openModal();
+}
+
+function exportData(){
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a"); a.href=url; a.download=`surf-sc-backup-${new Date().toISOString().slice(0,10)}.json`;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a); URL.revokeObjectURL(url);
+}
+
+function importData(){
+  const input=document.createElement("input"); input.type="file"; input.accept="application/json,.json";
+  input.onchange=e=>{ const file=e.target.files[0]; if(!file) return; const r=new FileReader(); r.onload=ev=>{ try{ const imported=JSON.parse(ev.target.result); if(!imported.version) throw new Error("Invalid backup file"); if(!confirm("Replace all data?")) return; state=Object.assign({},defaultState,imported); saveState(); closeModal(); renderToday(); alert("Imported."); } catch(err){ alert("Failed: "+err.message); } }; r.readAsText(file); };
+  input.click();
+}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+function openModal(){ document.getElementById("modal").classList.add("open"); }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+document.getElementById("modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal(); });
+
+/* ============================================================
+   PWA
+   ============================================================ */
+if("serviceWorker" in navigator){
+  window.addEventListener("load",()=>{ navigator.serviceWorker.register("sw.js").catch(()=>{}); });
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+render("today");
+</script>
+</body>
+</html>
