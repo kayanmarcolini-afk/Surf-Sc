@@ -1116,7 +1116,6 @@ function renderToday(){
         <h2>${esc(s.name)}</h2>
         <div class="meta">${[s.tag,s.duration].filter(Boolean).map(esc).join(" · ")}</div>
         <div class="intent">${esc(s.intent||"")}</div>
-        ${p.id==="opc"?sessionPreview(getBlocks(code,week)):""}
       </div>
       <button class="btn primary" onclick="startSession('${code}',${week})">Start session</button>
     `;
