@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-title" content="Surf S&C">
 <meta name="theme-color" content="#080808">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <title>Surf S&C · Kayan</title>
 <style>
 /* ─── RESET & TOKENS ─────────────────────────────────── */
@@ -489,6 +489,45 @@ textarea.form-input { min-height: 80px; resize: vertical; }
 .chip-default { background: var(--bg3); color: var(--t2); }
 .chip-green   { background: var(--green-bg); color: var(--green); }
 .chip-blue    { background: rgba(10,132,255,0.12); color: var(--blue); }
+
+/* ─── v3 ADDITIONS ───────────────────────────────────── */
+.ex-num.grp { font-size: 12px; letter-spacing: -0.02em; }
+.last-hint {
+  font-size: 12px; color: var(--t2); background: var(--bg3);
+  border-radius: 8px; padding: 8px 10px; margin-bottom: 10px; line-height: 1.45;
+}
+.last-hint b { color: var(--t1); font-weight: 600; }
+.rest-row { display: flex; gap: 6px; margin: 4px 0 10px; align-items: center; }
+.rest-row .rest-lbl { font-size: 11px; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--t3); margin-right: 2px; }
+.rest-chip {
+  flex: 1; padding: 9px 0; border-radius: 100px; border: 1px solid var(--line2);
+  background: transparent; color: var(--t2); font-size: 13px; font-weight: 600; font-family: var(--font);
+}
+.rest-chip:active { background: var(--bg3); }
+.rest-bar {
+  position: fixed; left: 12px; right: 12px;
+  bottom: calc(var(--tab-h) + var(--safe-b) + 10px);
+  background: var(--t1); color: #000; border-radius: 16px;
+  padding: 10px 10px 10px 16px; display: none; align-items: center; gap: 10px;
+  z-index: 150; box-shadow: 0 8px 30px rgba(0,0,0,0.5);
+}
+.rest-bar.open { display: flex; }
+.rest-bar.over { background: var(--green); }
+.rest-bar .rest-time { font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; flex: 1; }
+.rest-bar .rest-time small { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; opacity: 0.6; display: block; margin-bottom: -2px; }
+.rest-bar button {
+  border: none; background: rgba(0,0,0,0.1); color: #000; border-radius: 10px;
+  font-family: var(--font); font-size: 14px; font-weight: 700; padding: 10px 12px; min-width: 48px;
+}
+body.resting { padding-bottom: calc(var(--tab-h) + var(--safe-b) + 80px); }
+.note-box {
+  font-size: 12px; color: var(--t2); line-height: 1.5;
+  border-left: 2px solid var(--line2); padding: 2px 0 2px 10px; margin: 12px 0;
+}
+textarea.form-input { min-height: 90px; resize: vertical; }
+textarea.import-box { min-height: 220px; font-size: 13px; font-family: ui-monospace, Menlo, monospace; }
+.imp-preview { font-size: 13px; color: var(--t2); line-height: 1.6; margin: 10px 0 14px; }
+.imp-preview .grp { color: var(--t1); font-weight: 700; margin-top: 8px; }
 </style>
 </head>
 <body>
@@ -504,7 +543,7 @@ textarea.form-input { min-height: 80px; resize: vertical; }
 
 <!-- PROGRAM VIEW -->
 <div id="view-program" class="view">
-  <div class="page-header"><h1>Program</h1><div class="sub">12-week surf-performance block</div></div>
+  <div class="page-header"><h1>Program</h1><div class="sub" id="program-sub">Surf-performance training</div></div>
   <div id="program-content"></div>
 </div>
 
@@ -542,6 +581,14 @@ textarea.form-input { min-height: 80px; resize: vertical; }
     </div>
     <div id="modal-body"></div>
   </div>
+</div>
+
+<!-- REST TIMER -->
+<div class="rest-bar" id="rest-bar">
+  <div class="rest-time" id="rest-time"><small>Rest</small>0:00</div>
+  <button type="button" onclick="restAdd(-15)">−15</button>
+  <button type="button" onclick="restAdd(15)">+15</button>
+  <button type="button" onclick="restStop()">✕</button>
 </div>
 
 <!-- TABBAR -->
@@ -619,7 +666,132 @@ const EXERCISES = {
   "rower-intervals":     { name:"Rower intervals",              cat:"Aerobic",              equip:"Concept2 rower",        cues:"Damper 4–6. 2 min on @ RPE 6–7 (can speak in short sentences), 1 min easy between. Legs → lean → pull, in that order.",                                                                        video:"https://www.youtube.com/results?search_query=concept2+rower+technique" },
 };
 
-const PROGRAM = {
+/* ─── OPC (Ocean Performance Centre) exercises ───────────
+   Taken from the TeamBuildr workouts OPC programs for Kayan.
+   Cues are short reminders — Kerry's coaching on the floor wins. */
+const yt = q => "https://www.youtube.com/results?search_query="+encodeURIComponent(q);
+Object.assign(EXERCISES, {
+  "ankle-stability-1":      { name:"Ankle Stability 1 (walk series)", cat:"OPC · Warm-up", equip:"Bodyweight", cues:"One length of the room each: stiletto walks (high on the balls of the feet), heel walks (toes off the floor), tippy toes (right up on the toes), eversion walks (weight on the inside edges of the feet), pogos (quick stiff-ankle hops). Tall posture, quiet feet.", video:yt("ankle stability walks heel walks toe walks pogos") },
+  "shoulder-stick-dislocations": { name:"Shoulder stick dislocations", cat:"OPC · Warm-up", equip:"Stick / dowel", cues:"Wide grip, arms locked. Take the stick overhead and behind you, then back. Narrow the grip only as far as you can keep the elbows straight and ribs down.", video:yt("shoulder dislocates stick mobility") },
+  "hk-3-way-lunge":         { name:"HK 3-way lunge", cat:"OPC · Warm-up", equip:"Bodyweight", cues:"Half-kneeling. Shift the hips forward into the front leg in three directions: straight, angled out, angled across. Squeeze the down-leg glute; ribs stay stacked over the pelvis.", video:yt("half kneeling 3 way lunge hip mobility") },
+  "hip-openers":            { name:"Hip openers", cat:"OPC · Warm-up", equip:"Bodyweight", cues:"Big, slow circles with the knee to open the hip. OPC note: go slow and get to end range.", video:yt("supine hip openers mobility") },
+  "quad-firehydrants":      { name:"Quadruped fire hydrants", cat:"OPC · Warm-up", equip:"Bodyweight", cues:"On all fours. Lift the bent leg out to the side without shifting your weight or twisting the trunk; control it down.", video:yt("quadruped fire hydrant exercise") },
+  "supine-pelvic-tilts":    { name:"Supine pelvic tilts", cat:"OPC · Warm-up", equip:"Bodyweight", cues:"On your back, knees bent. Flatten the low back into the floor, then gently arch. Small, smooth movement from the pelvis; breathe out as you flatten.", video:yt("supine pelvic tilts") },
+  "bow-and-arrow":          { name:"Bow and arrow", cat:"OPC · Warm-up", equip:"Bodyweight", cues:"Side-lying, knees bent and stacked, arms out in front. Draw the top hand back across the chest like a bow, rotating the upper back open; eyes follow the hand. Knees stay together.", video:yt("bow and arrow thoracic rotation stretch") },
+  "hamstring-floss":        { name:"Hamstring floss", cat:"OPC · Warm-up", equip:"Bodyweight", cues:"Holding behind the thigh, alternate straightening the knee and pointing/flexing the foot. Gentle and rhythmic, don't force the stretch.", video:yt("hamstring flossing nerve glide") },
+  "t-spine-extension-1":    { name:"T-spine extension 1", cat:"OPC · Warm-up", equip:"Foam roller / bench", cues:"Hands behind your head, extend the upper back over the support while the ribs and low back stay down. Move segment by segment.", video:yt("thoracic extension foam roller") },
+  "prayer-sit-to-updog":    { name:"Prayer sit to upward dog", cat:"OPC · Warm-up", equip:"Bodyweight", cues:"From child's pose (hips to heels, arms long), rock forward into an upward dog (hips low, chest up, shoulders away from the ears), then rock back. Smooth.", video:yt("child's pose to upward dog flow") },
+  "aqua-ball-step-catch":   { name:"Aqua ball step & catch", cat:"OPC · Prep / power", equip:"Aqua ball", cues:"Step and catch the water ball. The water keeps moving, so your job is to stop it fast: brace, stiff trunk, quiet landing.", video:yt("aqua ball step and catch") },
+  "db-split-stance-catch":  { name:"DB split stance catch", cat:"OPC · Prep / power", equip:"DB", cues:"Split stance. Catch the dumbbell and freeze, absorbing through the hips and trunk. No wobble, no knee cave.", video:yt("split stance dumbbell catch") },
+  "wall-spindle-hip-lock":  { name:"Wall spindle hip lock", cat:"OPC · Prep / power", equip:"Wall", cues:"Hip-lock drill at the wall as shown at OPC: stand tall on the stance leg, pelvis level, drive the knee and lock the position crisply.", video:yt("wall drill hip lock") },
+  "offset-jefferson-rotation": { name:"Offset Jefferson rotation", cat:"OPC · Prep / power", equip:"Light DB / KB", cues:"Light offset load. Roll down slowly from the head, one segment at a time, rotating toward the load, then roll back up the same way. It's mobility, not strength.", video:yt("jefferson curl rotation") },
+  "rotational-snap-down":   { name:"Rotational single snap down", cat:"OPC · Prep / power", equip:"Bodyweight", cues:"From tall, drop fast into an athletic single-leg landing with a rotation. Stick it (hips back, knee over toes) and hold for 2 sec.", video:yt("rotational snap down single leg landing") },
+  "hurdle-pull-through":    { name:"Hurdle pull through", cat:"OPC · Prep / power", equip:"Ankle weights", cues:"Stand tall on one leg. Lift the knee high and carry the leg over and through an imaginary hurdle in a big circle. Pelvis level, no leaning.", video:yt("hurdle pull through hip mobility") },
+  "bulgarians-medial":      { name:"Bulgarian split squat (medial)", cat:"OPC · Lower body", equip:"DB / BW", cues:"Rear foot elevated, with the OPC medial bias (load the inside of the front leg). Full depth, tall torso, press through the whole front foot, controlled 2–3 sec lower.", video:yt("bulgarian split squat") },
+  "figure-4-clams":         { name:"Figure 4 clams", cat:"OPC · Hips", equip:"Band", cues:"Side-lying in a figure-4. Open the top knee against the band without rolling the pelvis back. Squeeze, pause, control.", video:yt("figure 4 clamshell") },
+  "cable-rtp":              { name:"Cable RTP (row to punch)", cat:"OPC · Upper / rotation", equip:"Cable", cues:"Row the handle to the ribs, then rotate through and punch forward. Power comes from the hips and trunk; brace hard and keep it crisp.", video:yt("cable row to punch") },
+  "cable-abductions":       { name:"Cable hip abductions", cat:"OPC · Hips", equip:"Cable + ankle strap", cues:"Side-on to the cable, strap on the outside ankle. Take the leg out to the side without leaning, then return slowly.", video:yt("cable hip abduction") },
+  "incline-cable-ham-curl": { name:"Incline bench cable hamstring curl", cat:"OPC · Lower body", equip:"Cable + incline bench", cues:"Face down on the incline bench, strap on the ankle. Curl heel to glute with the hips pinned to the pad; 2 sec on the way down.", video:yt("prone cable hamstring curl") },
+  "prone-cable-hip-ir":     { name:"Prone cable internal hip rotations", cat:"OPC · Hips", equip:"Cable + ankle strap", cues:"Face down, knee at 90°, cable pulling the foot inward. Rotate the foot outward (that's hip internal rotation) with the hips flat on the bench. Slow, full range.", video:yt("prone cable hip internal rotation") },
+  "nordics":                { name:"Nordic hamstring curl", cat:"OPC · Lower body", equip:"Anchor / partner", cues:"Kneeling, ankles anchored. Lower as slowly as you can in a straight line from knees to head, catch with your hands and push back up. Own the eccentric.", video:yt("nordic hamstring curl technique") },
+  "hip-flexor-lean-back":   { name:"Hip flexor lean back (with twist)", cat:"OPC · Hips", equip:"Bodyweight", cues:"Half-kneeling, squeeze the back-leg glute, then lean the torso back to load the front of the hip and add the twist. Ribs down, no low-back arch.", video:yt("half kneeling hip flexor lean back") },
+  "hk-woodcutters":         { name:"HK woodcutters", cat:"OPC · Upper / rotation", equip:"Cable", cues:"Half-kneeling, pull the cable diagonally across the body. Rotate through the upper back while the hips stay square and still.", video:yt("half kneeling cable woodchop") },
+  "bb-reverse-split-squat": { name:"Barbell reverse split squat", cat:"OPC · Lower body", equip:"Barbell", cues:"Bar on the back, step back into the lunge, back knee kisses the floor, drive up through the front foot. Tall torso, controlled.", video:yt("barbell reverse lunge") },
+  "crab-squares":           { name:"Crab squares", cat:"OPC · Prep / power", equip:"Bodyweight", cues:"Crab position, hips up. Walk a square (forward, sideways, back, sideways) keeping the hips high and the shoulders packed.", video:yt("crab walk exercise") },
+  "seated-cable-hip-er":    { name:"Seated cable external hip rotations", cat:"OPC · Hips", equip:"Cable + ankle strap", cues:"Seated tall, knee at 90°, cable at the ankle. Rotate the foot in across the body (hip external rotation). The thigh stays still.", video:yt("seated cable hip external rotation") },
+  "incline-bench-hip-ir":   { name:"Incline bench hip IR", cat:"OPC · Hips", equip:"Incline bench", cues:"Set up on the incline bench as shown at OPC. Rotate the shin outward to drive hip internal rotation, thigh still, pelvis level. Slow, full range.", video:yt("hip internal rotation exercise") },
+  "hamstring-iso-inner":    { name:"Hamstring iso (inner range)", cat:"OPC · Isometrics", equip:"Bodyweight / band", cues:"Isometric hamstring hold in the short range (heel pulled hard toward the glute). Max effort for the whole hold, without the hips lifting or twisting.", video:yt("hamstring isometric hold") },
+  "supine-iso-leg-lifts":   { name:"Supine iso leg lifts", cat:"OPC · Isometrics", equip:"Bodyweight", cues:"On your back, low back pressed down, straight legs a few cm off the floor. Hold. If the low back arches, raise the legs or bend the knees.", video:yt("supine leg lift hold hollow") },
+  "iso-glute-hold-reach":   { name:"Iso single glute hold + ball reach (3 way)", cat:"OPC · Isometrics", equip:"Ball", cues:"Hold a single-leg glute bridge at the top, hips level. With the ball, reach overhead in 3 directions (straight, left, right) without the pelvis dropping or rotating.", video:yt("single leg glute bridge hold") },
+  "supine-banded-psoas":    { name:"Supine banded psoas leg lifts", cat:"OPC · Hips", equip:"Band", cues:"Band around the feet, low back flat. Lift one leg against the band using the hip flexor; control it down.", video:yt("banded psoas march supine") },
+});
+
+/* Built-in OPC block (TeamBuildr, from Dec 2026): Day 1 = Tuesday, Day 2 = Thursday */
+const W = (ref,prescription,extra) => Object.assign({ref,prescription,type:"none"},extra||{});
+const OPC_DEFAULT = {
+  id:"opc", source:"TeamBuildr · block started Dec 1, 2026",
+  order:["T1","T2"],
+  sessions:{
+    "T1":{ code:"T1", dow:2, short:"Day 1 · Tue", name:"OPC Day 1 · Tuesday", tag:"Single-leg · hamstrings · hip control", duration:"~60 min",
+      intent:"OPC program from TeamBuildr. Run each superset back to back (A1 → A2), rest, repeat.",
+      blocks:[
+        { heading:"Warm-up & mobility", items:[
+          W("ankle-stability-1","1 length each: stiletto · heel · tippy toes · eversion · pogos"),
+          W("shoulder-stick-dislocations","10 each way"),
+          W("hk-3-way-lunge","5 each side"),
+          W("hip-openers","7 each side"),
+          W("quad-firehydrants","8 each side"),
+          W("supine-pelvic-tilts","10 reps"),
+          W("cat-cow","8 times",{name:"Angry cat / happy cat"}),
+          W("bow-and-arrow","7 each side"),
+          W("worlds-greatest","3 each side"),
+        ]},
+        { heading:"Prep & power", items:[
+          {ref:"aqua-ball-step-catch",prescription:"1 × 4",type:"rp",sets:1,reps:4},
+          {ref:"db-split-stance-catch",prescription:"2 × 4",type:"wr",sets:2,reps:4},
+          {ref:"wall-spindle-hip-lock",prescription:"2 × 4",type:"rp",sets:2,reps:4},
+        ]},
+        { heading:"Superset A", items:[
+          {ref:"bulgarians-medial",group:"A1",prescription:"4 × 8",type:"wr",sets:4,reps:8},
+          {ref:"figure-4-clams",group:"A2",prescription:"1 × 8",type:"rp",sets:1,reps:8},
+        ]},
+        { heading:"Superset B", items:[
+          {ref:"cable-rtp",group:"B1",prescription:"3 × 8",type:"wr",sets:3,reps:8},
+          {ref:"cable-abductions",group:"B2",prescription:"3 × 10",type:"wr",sets:3,reps:10},
+        ]},
+        { heading:"Superset C", items:[
+          {ref:"incline-cable-ham-curl",group:"C1",prescription:"3 × 8",type:"wr",sets:3,reps:8},
+          {ref:"prone-cable-hip-ir",group:"C2",prescription:"3 × 10",type:"wr",sets:3,reps:10},
+        ]},
+        { heading:"Tri-set D", items:[
+          {ref:"nordics",group:"D1",prescription:"3 × 5",type:"rp",sets:3,reps:5},
+          {ref:"hip-flexor-lean-back",group:"D2",prescription:"3 × 6 · with twist",type:"rp",sets:3,reps:6},
+          {ref:"hk-woodcutters",group:"D3",prescription:"3 × 10",type:"wr",sets:3,reps:10},
+        ]},
+      ]},
+    "T2":{ code:"T2", dow:4, short:"Day 2 · Thu", name:"OPC Day 2 · Thursday", tag:"Split squat · hip rotation · isometrics", duration:"~60 min",
+      intent:"OPC program from TeamBuildr. Run each superset back to back (A1 → A2), rest, repeat.",
+      blocks:[
+        { heading:"Warm-up & mobility", items:[
+          W("ankle-stability-1","1 length each: stiletto · heel · tippy toes · eversion · pogos"),
+          W("shoulder-stick-dislocations","10 each way"),
+          W("supine-pelvic-tilts","10 reps"),
+          W("hamstring-floss","10 each leg"),
+          W("cat-cow","8 times",{name:"Angry cat / happy cat"}),
+          W("t-spine-extension-1","8 times"),
+          W("prayer-sit-to-updog","5 rocks"),
+          W("hip-openers","7 each side"),
+          W("bow-and-arrow","7 each side"),
+          W("worlds-greatest","3 each side"),
+        ]},
+        { heading:"Prep & power", items:[
+          {ref:"offset-jefferson-rotation",prescription:"2 × 5",type:"wr",sets:2,reps:5},
+          {ref:"rotational-snap-down",prescription:"2 × 3",type:"rp",sets:2,reps:3},
+          {ref:"hurdle-pull-through",prescription:"2 × 4 · ankle weights",type:"rp",sets:2,reps:4},
+        ]},
+        { heading:"Superset A", items:[
+          {ref:"bb-reverse-split-squat",group:"A1",prescription:"4 × 8",type:"wr",sets:4,reps:8},
+          {ref:"crab-squares",group:"A2",prescription:"3 × 4",type:"rp",sets:3,reps:4},
+        ]},
+        { heading:"Superset B", items:[
+          {ref:"seated-cable-hip-er",group:"B1",prescription:"3 × 10",type:"wr",sets:3,reps:10},
+          {ref:"incline-bench-hip-ir",group:"B2",prescription:"3 × 8",type:"wr",sets:3,reps:8},
+        ]},
+        { heading:"Superset C · isometrics", items:[
+          {ref:"hamstring-iso-inner",group:"C1",prescription:"3 × 10 sec",type:"tm",sets:3,target:10},
+          {ref:"supine-iso-leg-lifts",group:"C2",prescription:"3 × 20 sec",type:"tm",sets:3,target:20},
+        ]},
+        { heading:"Tri-set D", items:[
+          {ref:"iso-glute-hold-reach",group:"D1",prescription:"3 × 5",type:"rp",sets:3,reps:5},
+          {ref:"hk-woodcutters",group:"D2",prescription:"3 × 10",type:"wr",sets:3,reps:10},
+          {ref:"supine-banded-psoas",group:"D3",prescription:"3 × 8",type:"rp",sets:3,reps:8},
+        ]},
+      ]},
+  }
+};
+
+const OWN_PROGRAM = {
+  id:"own", order:["A","B","C"],
   phase:1, phaseName:"Reintroduction & movement quality", weeks:3,
   sessions:{
     "intake":{ code:"intake", name:"Week 1 · Day 1 · Screen + Benchmarks", when:"Only Week 1 Day 1", duration:"~75 min", intent:"Movement screen, baseline benchmarks, short main. Earn the right to load from Session A next time.",
@@ -749,9 +921,11 @@ const PROGRAM = {
 /* ============================================================
    STATE
    ============================================================ */
-const STORAGE_KEY = "surf-sc-kayan-v2";
+const STORAGE_KEY = "surf-sc-kayan-v2";   // same key → existing data is kept
 const defaultState = {
-  version:2, currentPhase:1, currentWeek:1, nextSession:"intake",
+  version:3, programId:"opc",
+  currentPhase:1, currentWeek:1, nextSession:"intake",      // own plan
+  opc:null, nextOpc:null, nextOpcPinned:false, customEx:{},   // OPC plan
   activeSession:null, logs:[], benchmarks:{week1:{},week12:{}},
   surfJournal:[], settings:{},
 };
@@ -760,19 +934,54 @@ function loadState(){
   try{
     const r=localStorage.getItem(STORAGE_KEY);
     if(!r) return JSON.parse(JSON.stringify(defaultState));
-    return Object.assign({},defaultState,JSON.parse(r));
+    const s=Object.assign(JSON.parse(JSON.stringify(defaultState)),JSON.parse(r));
+    if(!s.version||s.version<3){ s.version=3; s.programId="opc"; }
+    if(s.activeSession&&!s.activeSession.program) s.activeSession.program="own";
+    if(!s.customEx) s.customEx={};
+    return s;
   } catch(e){ return JSON.parse(JSON.stringify(defaultState)); }
 }
 function saveState(){ try{ localStorage.setItem(STORAGE_KEY,JSON.stringify(state)); } catch(e){} }
 state = loadState();
 
 /* ============================================================
+   PROGRAM HELPERS
+   ============================================================ */
+const DAYS=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+function opcProgram(){ return state.opc || OPC_DEFAULT; }
+function getProgram(id){ return (id||state.programId)==="own" ? OWN_PROGRAM : opcProgram(); }
+function getSession(code,pid){ const p=getProgram(pid); return p.sessions[code]||null; }
+function getBlocks(code,week,pid){
+  const s=getSession(code,pid); if(!s) return [];
+  return s.blocks || s.weeklyBlocks[week] || s.weeklyBlocks[1];
+}
+function allExercises(){ return Object.assign({},state.customEx||{},EXERCISES); }
+function exOf(item){ return item.ref ? (EXERCISES[item.ref]||(state.customEx||{})[item.ref]||null) : null; }
+function itemName(item){ const ex=exOf(item); return item.name || (ex?ex.name:(item.ref||"Exercise")); }
+function shortName(s,code){
+  if(s.short) return s.short;
+  return s.name.split("—").slice(1).join("—").trim()||s.name||code;
+}
+function sessionLabel(p,code){ return p.id==="own" ? (code==="intake"?"Intake":"Session "+code) : (getSession(code,p.id).short||code); }
+function suggestedSession(){
+  const p=getProgram();
+  if(p.id==="own") return p.sessions[state.nextSession]?state.nextSession:"A";
+  if(state.nextOpcPinned&&p.sessions[state.nextOpc]) return state.nextOpc;
+  const today=new Date().getDay();
+  const byDay=p.order.find(c=>p.sessions[c]&&p.sessions[c].dow===today);
+  if(byDay) return byDay;
+  if(state.nextOpc&&p.sessions[state.nextOpc]) return state.nextOpc;
+  return p.order[0];
+}
+function weekStart(){ const d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()-((d.getDay()+6)%7)); return d; }
+
+/* ============================================================
    HELPERS
    ============================================================ */
 function itemKey(bh,idx){ return bh+"::"+idx; }
-function getBlocks(code,week){ const s=PROGRAM.sessions[code]; return code==="intake"?s.blocks:s.weeklyBlocks[week]; }
-function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]); }
 function fmtTime(iso){ return new Date(iso).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}); }
+function fmtMMSS(s){ s=Math.max(0,Math.round(s)); return Math.floor(s/60)+":"+String(s%60).padStart(2,"0"); }
 function lastBestWR(ref){
   let best=null;
   for(const log of state.logs){ for(const e of Object.values(log.items||{})){ if(e.ref!==ref) continue; for(const s of(e.sets||[])){ const w=parseFloat(s.w),r=parseFloat(s.r); if(isFinite(w)&&isFinite(r)&&w>0&&r>0){ if(!best||w>best.w||(w===best.w&&r>best.r)) best={w,r,date:log.date.slice(0,10)}; } } } }
@@ -783,6 +992,76 @@ function exerciseHistory(ref){
   for(const log of state.logs){ for(const e of Object.values(log.items||{})){ if(e.ref!==ref) continue; const v=(e.sets||[]).filter(s=>parseFloat(s.w)>0&&parseFloat(s.r)>0); if(!v.length) continue; let bW=0,bR=0; for(const s of v){ const w=parseFloat(s.w),r=parseFloat(s.r); if(w>bW||(w===bW&&r>bR)){bW=w;bR=r;} } h.push({date:log.date,bestWeight:bW,bestReps:bR}); break; } }
   return h.sort((a,b)=>new Date(b.date)-new Date(a.date));
 }
+function filledSets(sets){ return (sets||[]).filter(s=>Object.values(s).some(v=>v!==""&&v!=null)); }
+function lastEntry(item){
+  const ref=item.ref, nm=itemName(item).toLowerCase();
+  for(const log of state.logs){            // logs are newest-first
+    for(const e of Object.values(log.items||{})){
+      const match = ref ? e.ref===ref : (e.name||"").toLowerCase()===nm;
+      if(!match) continue;
+      const sets=filledSets(e.sets);
+      if(sets.length) return {date:log.date,type:e.type,sets};
+    }
+  }
+  return null;
+}
+function setsSummary(type,sets){
+  return sets.map((s,i)=>{
+    if(type==="wr") return `${s.w||"BW"}${s.w?" kg":""} × ${s.r||"—"}${s.rpe?` @${s.rpe}`:""}`;
+    if(type==="tm") return `${s.t||"—"} s`;
+    if(type==="rp") return `${s.r||"—"}`;
+    if(type==="ds") return `${s.d||"—"} m`;
+    if(type==="wt") return `${s.w||"—"} kg × ${s.d||"—"} m`;
+    return "";
+  }).filter(Boolean).join(" · ");
+}
+function daysAgo(iso){
+  const d=Math.round((new Date().setHours(0,0,0,0)-new Date(iso).setHours(0,0,0,0))/864e5);
+  return d<=0?"today":d===1?"yesterday":d+" days ago";
+}
+
+/* ============================================================
+   REST TIMER · WAKE LOCK
+   ============================================================ */
+const rest={end:0,timer:null,beeped:false};
+let audioCtx=null;
+function unlockAudio(){ try{ if(!audioCtx){ const AC=window.AudioContext||window.webkitAudioContext; if(AC) audioCtx=new AC(); } if(audioCtx&&audioCtx.state==="suspended") audioCtx.resume(); }catch(e){} }
+function beep(){
+  if(!audioCtx) return;
+  try{ [0,0.28].forEach(off=>{ const o=audioCtx.createOscillator(),g=audioCtx.createGain(); o.frequency.value=880; o.connect(g); g.connect(audioCtx.destination); const t=audioCtx.currentTime+off; g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.35,t+0.02); g.gain.exponentialRampToValueAtTime(0.0001,t+0.2); o.start(t); o.stop(t+0.22); }); }catch(e){}
+}
+function restStart(sec){
+  unlockAudio();
+  rest.end=Date.now()+sec*1000; rest.beeped=false;
+  document.getElementById("rest-bar").classList.add("open");
+  document.body.classList.add("resting");
+  clearInterval(rest.timer); rest.timer=setInterval(restTick,250); restTick();
+}
+function restAdd(s){ if(!rest.timer) return; rest.end+=s*1000; if(rest.end>Date.now()) rest.beeped=false; restTick(); }
+function restStop(){
+  clearInterval(rest.timer); rest.timer=null;
+  const bar=document.getElementById("rest-bar"); bar.classList.remove("open","over");
+  document.body.classList.remove("resting");
+}
+function restTick(){
+  const left=(rest.end-Date.now())/1000;
+  const bar=document.getElementById("rest-bar"), t=document.getElementById("rest-time");
+  if(left>0){ bar.classList.remove("over"); t.innerHTML=`<small>Rest</small>${fmtMMSS(Math.ceil(left))}`; return; }
+  bar.classList.add("over"); t.innerHTML=`<small>Go · over by</small>${fmtMMSS(-left)}`;
+  if(!rest.beeped){ rest.beeped=true; beep(); if(navigator.vibrate) navigator.vibrate([250,120,250]); }
+  if(-left>300) restStop();
+}
+let wakeLock=null;
+async function keepAwake(on){
+  try{
+    if(on){
+      if(!state.activeSession||wakeLock||!("wakeLock" in navigator)||document.visibilityState!=="visible") return;
+      wakeLock=await navigator.wakeLock.request("screen");
+      wakeLock.addEventListener("release",()=>{ wakeLock=null; });
+    } else if(wakeLock){ await wakeLock.release(); wakeLock=null; }
+  }catch(e){ wakeLock=null; }
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ keepAwake(true); if(rest.timer) restTick(); } });
 
 /* ============================================================
    NAV
@@ -807,35 +1086,57 @@ function render(name){
 /* ============================================================
    TODAY VIEW
    ============================================================ */
+function todaySub(){
+  const p=getProgram();
+  if(p.id==="own") return `Own plan · Phase ${OWN_PROGRAM.phase} · Week ${state.currentWeek}`;
+  const days=p.order.map(c=>p.sessions[c]).filter(s=>s&&s.dow!=null).map(s=>s.dow).sort().map(d=>DAYS[d].slice(0,3));
+  const wk=state.logs.filter(l=>new Date(l.date)>=weekStart()).length;
+  return `OPC program${days.length?" · "+days.join(" & "):""} · ${wk} session${wk===1?"":"s"} this week`;
+}
+function sessionPreview(blocks){
+  const main=[];
+  for(const b of blocks) for(const it of b.items) if(it.type!=="none") main.push(`${it.group?it.group+" ":""}${itemName(it)}`);
+  return main.length?`<div style="font-size:13px;color:var(--t2);margin-top:12px;line-height:1.7">${main.map(esc).join("<br>")}</div>`:"";
+}
 function renderToday(){
-  document.getElementById("today-sub").textContent = `Phase ${PROGRAM.phase} · Week ${state.currentWeek} · ${PROGRAM.phaseName}`;
+  document.getElementById("today-sub").textContent = todaySub();
   const c = document.getElementById("today-content");
   c.innerHTML = "";
 
   if(!state.activeSession){
-    const info = { code:state.nextSession, week:state.currentWeek, session:PROGRAM.sessions[state.nextSession] };
+    const p=getProgram();
+    const code=suggestedSession();
+    const s=p.sessions[code];
+    const week=state.currentWeek;
+    const isToday = p.id==="opc" && s.dow===new Date().getDay();
+    const badge = p.id==="own" ? `Up next · Week ${week}` : (isToday?`Today · ${DAYS[s.dow]}`:"Up next");
     c.innerHTML = `
       <div class="session-card">
-        <div class="badge">Up next · Week ${info.week}</div>
-        <h2>${esc(info.session.name)}</h2>
-        <div class="meta">${esc(info.session.tag||"")} · ${esc(info.session.duration)}</div>
-        <div class="intent">${esc(info.session.intent)}</div>
+        <div class="badge">${esc(badge)}</div>
+        <h2>${esc(s.name)}</h2>
+        <div class="meta">${[s.tag,s.duration].filter(Boolean).map(esc).join(" · ")}</div>
+        <div class="intent">${esc(s.intent||"")}</div>
+        ${p.id==="opc"?sessionPreview(getBlocks(code,week)):""}
       </div>
-      <button class="btn primary" onclick="startSession('${info.code}',${info.week})">Start session</button>
-      <p style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin:20px 0 10px">Or pick another</p>
+      <button class="btn primary" onclick="startSession('${code}',${week})">Start session</button>
     `;
-    const row = document.createElement("div");
-    row.className = "picker";
-    for(const code of ["A","B","C"].filter(c=>c!==info.code)){
-      const ss = PROGRAM.sessions[code];
-      const short = ss.name.split("—").slice(1).join("—").trim()||ss.name;
-      const btn = document.createElement("button");
-      btn.className = "picker-btn";
-      btn.innerHTML = `<div class="p-label">Session ${code}</div><div class="p-val" style="font-size:13px;font-weight:600;margin-top:3px">${esc(short)}</div>`;
-      btn.onclick = () => startSession(code, state.currentWeek);
-      row.appendChild(btn);
+    const others=(p.id==="own"?["A","B","C"]:p.order).filter(x=>x!==code&&p.sessions[x]);
+    if(others.length){
+      c.insertAdjacentHTML("beforeend",`<p style="font-size:11px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:var(--t3);margin:20px 0 10px">Or pick another</p>`);
+      const row = document.createElement("div");
+      row.className = "picker";
+      for(const code2 of others){
+        const ss = p.sessions[code2];
+        const btn = document.createElement("button");
+        btn.className = "picker-btn";
+        btn.innerHTML = p.id==="own"
+          ? `<div class="p-label">Session ${code2}</div><div class="p-val" style="font-size:13px;font-weight:600;margin-top:3px">${esc(shortName(ss,code2))}</div>`
+          : `<div class="p-label">${esc(ss.short||code2)}</div><div class="p-val" style="font-size:13px;font-weight:600;margin-top:3px">${esc(ss.tag||ss.name)}</div>`;
+        btn.onclick = () => startSession(code2, state.currentWeek);
+        row.appendChild(btn);
+      }
+      c.appendChild(row);
     }
-    c.appendChild(row);
     const settingsBtn = document.createElement("button");
     settingsBtn.className = "btn ghost mt16";
     settingsBtn.textContent = "Settings & backup";
@@ -846,24 +1147,27 @@ function renderToday(){
 
   // Active session
   const active = state.activeSession;
-  const sess = PROGRAM.sessions[active.code];
-  const blocks = getBlocks(active.code, active.week);
+  const sess = getSession(active.code, active.program);
+  if(!sess){ // program changed underneath (e.g. new import) — keep the data, let them close it
+    c.innerHTML=`<div class="session-card"><h2>Session not found</h2><div class="intent">The program was changed while a session was open.</div></div>`;
+    const b=document.createElement("button"); b.className="btn danger"; b.textContent="Close session"; b.onclick=()=>{ state.activeSession=null; saveState(); renderToday(); }; c.appendChild(b);
+    return;
+  }
+  const blocks = getBlocks(active.code, active.week, active.program);
   const totalItems = blocks.reduce((a,b)=>a+b.items.length,0);
   const doneItems = blocks.reduce((a,b)=>a+b.items.filter((_,i)=>!!(active.items[itemKey(b.heading,i)]?.done)).length,0);
   const pct = Math.round((doneItems/Math.max(totalItems,1))*100);
-  const startTime = fmtTime(active.started);
+  const mins = Math.max(0,Math.round((Date.now()-new Date(active.started))/60000));
 
-  // Sticky progress bar
   const progBar = document.createElement("div");
   progBar.className = "session-progress";
   progBar.style.top = `calc(var(--safe-t) + 74px)`;
   progBar.innerHTML = `<div class="session-progress-fill" style="width:${pct}%"></div>`;
   c.appendChild(progBar);
 
-  // Session header
   c.insertAdjacentHTML("afterbegin",`
     <div class="session-card" style="margin-bottom:16px">
-      <div class="badge">Week ${active.week} · In progress · Started ${startTime}</div>
+      <div class="badge">${active.program==="own"?`Week ${active.week} · `:""}In progress · Started ${fmtTime(active.started)} · ${mins} min</div>
       <h2>${esc(sess.name)}</h2>
       <div style="display:flex;align-items:center;gap:10px;margin-top:10px">
         <div style="flex:1;height:4px;background:var(--line);border-radius:2px;overflow:hidden">
@@ -879,6 +1183,14 @@ function renderToday(){
     const h = document.createElement("div");
     h.className = "block-heading";
     h.textContent = block.heading;
+    if(block.items.length>1&&block.items.every(it=>it.type==="none")){
+      const allDone=block.items.every((_,i)=>active.items[itemKey(block.heading,i)]?.done);
+      const b=document.createElement("button");
+      b.type="button"; b.textContent=allDone?"Undo all":"Mark all done";
+      b.style.cssText="float:right;background:none;border:none;color:var(--t2);font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;font-family:var(--font);padding:0";
+      b.onclick=()=>{ block.items.forEach((_,i)=>{ const k=itemKey(block.heading,i); if(!active.items[k]) active.items[k]={done:false,sets:[],benchmark:null}; active.items[k].done=!allDone; }); saveState(); renderToday(); };
+      h.appendChild(b);
+    }
     c.appendChild(h);
     block.items.forEach((item,idx)=>{ globalIdx++; c.appendChild(buildExBlock(active,block.heading,idx,item,globalIdx)); });
   }
@@ -900,36 +1212,48 @@ function buildExBlock(active, bh, idx, item, globalIdx){
   const k = itemKey(bh,idx);
   if(!active.items[k]) active.items[k]={done:false,sets:[],benchmark:null};
   const entry = active.items[k];
-  const ex = item.ref ? EXERCISES[item.ref] : null;
-  const name = ex ? ex.name : item.name;
+  const ex = exOf(item);
+  const name = itemName(item);
   const equip = ex ? ex.equip : null;
   const cues = ex ? ex.cues : null;
   const video = ex ? ex.video : null;
+  const safeK = k.replace(/[^a-z0-9]/gi,"_");
 
   const wrap = document.createElement("div");
   wrap.className = "ex-block" + (entry.done?" done":"");
-  wrap.id = "ex-"+k.replace(/[^a-z0-9]/gi,"_");
+  wrap.id = "ex-"+safeK;
 
-  // Header
   const header = document.createElement("div");
   header.className = "ex-header";
   header.innerHTML = `
-    <div class="ex-num">${globalIdx}</div>
+    <div class="ex-num${item.group?" grp":""}">${esc(item.group||globalIdx)}</div>
     <div class="ex-info">
       <div class="ex-name">${esc(name)}</div>
       <div class="ex-presc">${esc(item.prescription||"")}</div>
       ${equip?`<div class="ex-equip">${esc(equip)}</div>`:""}
     </div>
-    <div class="ex-check" id="chk-${k.replace(/[^a-z0-9]/gi,"_")}">${entry.done?checkSVG():""}</div>
+    <div class="ex-check" id="chk-${safeK}">${entry.done?checkSVG():""}</div>
   `;
   header.querySelector(".ex-check").addEventListener("click",e=>{ e.stopPropagation(); toggleDone(k); });
-  header.addEventListener("click",()=>{ body.style.display = body.style.display==="none"?"block":"none"; });
+  header.addEventListener("click",()=>{
+    const open = body.style.display!=="none";
+    body.style.display = open?"none":"block";
+    active.open = open?null:k; saveState();
+  });
   wrap.appendChild(header);
 
-  // Body (hidden by default)
   const body = document.createElement("div");
   body.className = "ex-body";
-  body.style.display = "none";
+  body.style.display = active.open===k ? "block" : "none";
+
+  if(item.note){ const n=document.createElement("div"); n.className="note-box"; n.textContent=item.note; body.appendChild(n); }
+
+  const last = item.type!=="none"&&item.type!=="benchmark" ? lastEntry(item) : null;
+  if(last){
+    const h=document.createElement("div"); h.className="last-hint";
+    h.innerHTML=`Last time <span style="color:var(--t3)">(${esc(daysAgo(last.date))})</span><br><b>${esc(setsSummary(last.type,last.sets))}</b>`;
+    body.appendChild(h);
+  }
 
   if(cues){
     const cueToggle = document.createElement("button");
@@ -955,7 +1279,7 @@ function buildExBlock(active, bh, idx, item, globalIdx){
     body.appendChild(vLink);
   }
 
-  if(item.type==="wr")  body.appendChild(buildSetsWR(entry,item,k));
+  if(item.type==="wr")  body.appendChild(buildSetsWR(entry,item,k,last));
   else if(item.type==="tm") body.appendChild(buildSetsTime(entry,item,k));
   else if(item.type==="rp") body.appendChild(buildSetsReps(entry,item,k));
   else if(item.type==="ds") body.appendChild(buildSetsDist(entry,item,k));
@@ -966,6 +1290,13 @@ function buildExBlock(active, bh, idx, item, globalIdx){
     note.style.cssText = "font-size:14px;color:var(--t2);margin-bottom:12px";
     note.textContent = "Mark complete when done.";
     body.appendChild(note);
+  }
+
+  if(["wr","tm","rp","ds","wt"].includes(item.type)){
+    const rr=document.createElement("div"); rr.className="rest-row";
+    rr.innerHTML=`<span class="rest-lbl">Rest</span>`;
+    [[60,"1:00"],[90,"1:30"],[120,"2:00"],[180,"3:00"]].forEach(([s,l])=>{ const b=document.createElement("button"); b.type="button"; b.className="rest-chip"; b.textContent=l; b.onclick=()=>restStart(s); rr.appendChild(b); });
+    body.appendChild(rr);
   }
 
   const doneBtn = document.createElement("button");
@@ -986,11 +1317,21 @@ function checkSVG(){
 
 function toggleDone(k){
   if(!state.activeSession) return;
-  const e = state.activeSession.items[k];
+  const a = state.activeSession;
+  const e = a.items[k];
   if(!e) return;
   e.done = !e.done;
+  if(e.done&&a.open===k){   // collapse it and open the next unfinished one
+    a.open=null;
+    const blocks=getBlocks(a.code,a.week,a.program);
+    const keys=[]; blocks.forEach(b=>b.items.forEach((_,i)=>keys.push(itemKey(b.heading,i))));
+    const nxt=keys.slice(keys.indexOf(k)+1).find(x=>!a.items[x]?.done);
+    if(nxt) a.open=nxt;
+  }
   saveState();
+  const y=window.scrollY;
   renderToday();
+  window.scrollTo({top:y,behavior:"instant"});
 }
 
 /* ─── SET BUILDERS ─── */
@@ -1006,20 +1347,28 @@ function makeDelBtn(){
   return b;
 }
 
-function buildSetsWR(entry,item,k){
+function buildSetsWR(entry,item,k,last){
   const n=item.sets||3;
   while(entry.sets.length<n) entry.sets.push({w:"",r:"",rpe:""});
+  const prev = last&&last.type==="wr" ? last.sets : [];
   const wrap=document.createElement("div");
   const pr=item.ref?lastBestWR(item.ref):null;
-  if(pr){ const h=document.createElement("div"); h.className="pr-hint"; h.innerHTML=`<svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/></svg> Last best: ${pr.w} kg × ${pr.r} &nbsp;·&nbsp; ${pr.date}`; wrap.appendChild(h); }
+  if(pr){ const h=document.createElement("div"); h.className="pr-hint"; h.innerHTML=`<svg viewBox="0 0 24 24" width="12" height="12" stroke="currentColor" fill="none" stroke-width="2"><polyline points="3 17 9 11 13 15 21 7"/></svg> Best: ${pr.w} kg × ${pr.r} &nbsp;·&nbsp; ${pr.date}`; wrap.appendChild(h); }
   const tbl=document.createElement("table"); tbl.className="set-table";
   tbl.innerHTML=`<tr class="set-header"><td class="col-num"></td><td class="col-main">kg</td><td class="col-sub">reps</td><td class="col-rpe">RPE</td><td class="col-del"></td></tr>`;
   const tbody=document.createElement("tbody"); tbl.appendChild(tbody);
-  const redraw=()=>{ tbody.innerHTML=""; entry.sets.forEach((set,i)=>{ const tr=document.createElement("tr"); const wI=makeInput("number","decimal","—",set.w); wI.addEventListener("input",e=>{set.w=e.target.value;saveState();}); const rI=makeInput("number","numeric",item.reps||"—",set.r); rI.addEventListener("input",e=>{set.r=e.target.value;saveState();}); const rpeI=makeInput("number","decimal","—",set.rpe); rpeI.addEventListener("input",e=>{set.rpe=e.target.value;saveState();}); const del=makeDelBtn(); del.onclick=()=>{entry.sets.splice(i,1);saveState();redraw();}; tr.innerHTML=`<td class="set-num-cell">S${i+1}</td>`; [wI,rI,rpeI].forEach(el=>{const td=document.createElement("td");td.style.padding="0 3px";td.appendChild(el);tr.appendChild(td);}); const td=document.createElement("td");td.appendChild(del);tr.appendChild(td); tbody.appendChild(tr); }); };
+  const redraw=()=>{ tbody.innerHTML=""; entry.sets.forEach((set,i)=>{ const p=prev[i]||prev[prev.length-1]||{}; const tr=document.createElement("tr"); const wI=makeInput("number","decimal",p.w||"—",set.w); wI.addEventListener("input",e=>{set.w=e.target.value;saveState();}); const rI=makeInput("number","numeric",item.reps||p.r||"—",set.r); rI.addEventListener("input",e=>{set.r=e.target.value;saveState();}); const rpeI=makeInput("number","decimal","—",set.rpe); rpeI.addEventListener("input",e=>{set.rpe=e.target.value;saveState();}); const del=makeDelBtn(); del.onclick=()=>{entry.sets.splice(i,1);saveState();redraw();}; tr.innerHTML=`<td class="set-num-cell">S${i+1}</td>`; [wI,rI,rpeI].forEach(el=>{const td=document.createElement("td");td.style.padding="0 3px";td.appendChild(el);tr.appendChild(td);}); const td=document.createElement("td");td.appendChild(del);tr.appendChild(td); tbody.appendChild(tr); }); };
   redraw();
-  const add=document.createElement("button"); add.className="add-set-btn"; add.textContent="+ Add set"; add.type="button";
+  const row=document.createElement("div"); row.className="row";
+  const add=document.createElement("button"); add.className="add-set-btn grow"; add.textContent="+ Add set"; add.type="button";
   add.onclick=()=>{entry.sets.push({w:"",r:"",rpe:""});saveState();redraw();};
-  wrap.appendChild(tbl); wrap.appendChild(add);
+  row.appendChild(add);
+  if(prev.some(s=>s.w)){
+    const fill=document.createElement("button"); fill.className="add-set-btn grow"; fill.type="button"; fill.textContent="↺ Same as last time";
+    fill.onclick=()=>{ entry.sets.forEach((s,i)=>{ const p=prev[i]||prev[prev.length-1]; if(p){ if(!s.w) s.w=p.w||""; if(!s.r) s.r=p.r||String(item.reps||""); } }); saveState(); redraw(); };
+    row.appendChild(fill);
+  }
+  wrap.appendChild(tbl); wrap.appendChild(row);
   return wrap;
 }
 
@@ -1030,11 +1379,17 @@ function buildSetsTime(entry,item,k){
   const tbl=document.createElement("table"); tbl.className="set-table";
   tbl.innerHTML=`<tr class="set-header"><td class="col-num"></td><td>seconds</td><td></td><td></td><td class="col-del"></td></tr>`;
   const tbody=document.createElement("tbody"); tbl.appendChild(tbody);
-  const redraw=()=>{ tbody.innerHTML=""; entry.sets.forEach((set,i)=>{ const tr=document.createElement("tr"); const tI=makeInput("number","numeric","sec",set.t); tI.addEventListener("input",e=>{set.t=e.target.value;saveState();}); const del=makeDelBtn(); del.onclick=()=>{entry.sets.splice(i,1);saveState();redraw();}; tr.innerHTML=`<td class="set-num-cell">S${i+1}</td>`; const td=document.createElement("td"); td.colSpan=3; td.style.padding="0 3px"; td.appendChild(tI); tr.appendChild(td); const td2=document.createElement("td");td2.appendChild(del);tr.appendChild(td2); tbody.appendChild(tr); }); };
+  const redraw=()=>{ tbody.innerHTML=""; entry.sets.forEach((set,i)=>{ const tr=document.createElement("tr"); const tI=makeInput("number","numeric",item.target?String(item.target):"sec",set.t); tI.addEventListener("input",e=>{set.t=e.target.value;saveState();}); const del=makeDelBtn(); del.onclick=()=>{entry.sets.splice(i,1);saveState();redraw();}; tr.innerHTML=`<td class="set-num-cell">S${i+1}</td>`; const td=document.createElement("td"); td.colSpan=3; td.style.padding="0 3px"; td.appendChild(tI); tr.appendChild(td); const td2=document.createElement("td");td2.appendChild(del);tr.appendChild(td2); tbody.appendChild(tr); }); };
   redraw();
   const add=document.createElement("button"); add.className="add-set-btn"; add.textContent="+ Add set"; add.type="button";
   add.onclick=()=>{entry.sets.push({t:""});saveState();redraw();};
   wrap.appendChild(tbl); wrap.appendChild(add);
+  if(item.target){
+    const tb=document.createElement("button"); tb.type="button"; tb.className="add-set-btn"; tb.style.marginTop="6px";
+    tb.textContent=`▶ Start ${item.target}s hold timer`;
+    tb.onclick=()=>restStart(item.target);
+    wrap.appendChild(tb);
+  }
   return wrap;
 }
 
@@ -1100,38 +1455,50 @@ function buildBenchmark(active,entry,item,k){
 
 /* ─── SESSION CONTROL ─── */
 function startSession(code,week){
-  state.activeSession={code,week,started:new Date().toISOString(),items:{}};
-  saveState(); renderToday();
+  if(state.activeSession&&!confirm("A session is already in progress. Replace it?")) return;
+  state.activeSession={program:state.programId,code,week,started:new Date().toISOString(),items:{},open:null};
+  saveState(); setView("today"); keepAwake(true);
 }
 
 function finishSession(){
   if(!state.activeSession) return;
   const active=state.activeSession;
-  const sess=PROGRAM.sessions[active.code];
-  const blocks=getBlocks(active.code,active.week);
+  const pid=active.program||"own";
+  const sess=getSession(active.code,pid);
+  const blocks=getBlocks(active.code,active.week,pid);
   const cleaned={};
-  blocks.forEach(block=>{ block.items.forEach((item,idx)=>{ const k=itemKey(block.heading,idx); const e=active.items[k]; if(!e) return; cleaned[k]=Object.assign({},e,{ref:item.ref||null,name:item.ref?EXERCISES[item.ref].name:item.name,type:item.type,prescription:item.prescription}); }); });
-  const record={id:"log_"+Date.now(),date:new Date().toISOString(),code:active.code,sessionName:sess.name,phase:PROGRAM.phase,week:active.week,items:cleaned};
+  blocks.forEach(block=>{ block.items.forEach((item,idx)=>{ const k=itemKey(block.heading,idx); const e=active.items[k]; if(!e) return; cleaned[k]=Object.assign({},e,{ref:item.ref||null,name:itemName(item),group:item.group||null,type:item.type,prescription:item.prescription}); }); });
+  const done=Object.values(cleaned).filter(e=>e.done).length;
+  if(done===0&&!confirm("Nothing is marked done yet. Save the session anyway?")) return;
+  const record={id:"log_"+Date.now(),date:new Date().toISOString(),started:active.started,program:pid,code:active.code,sessionName:sess.name,phase:pid==="own"?OWN_PROGRAM.phase:null,week:pid==="own"?active.week:null,items:cleaned};
   state.logs.unshift(record);
-  let next=state.nextSession;
-  if(active.code==="intake") next="B";
-  else if(active.code==="A") next="B";
-  else if(active.code==="B"){ next="A"; _maybeAdvanceWeek(); }
-  state.nextSession=next; state.activeSession=null; saveState();
-  alert("Session logged. Nice work. 🤙");
+  if(pid==="own"){
+    let next=state.nextSession;
+    if(active.code==="intake") next="B";
+    else if(active.code==="A") next="B";
+    else if(active.code==="B"){ next="A"; _maybeAdvanceWeek(); }
+    state.nextSession=next;
+  } else {
+    const order=opcProgram().order; const i=order.indexOf(active.code);
+    state.nextOpc=order[(i+1)%order.length]; state.nextOpcPinned=false;
+  }
+  state.activeSession=null; saveState();
+  restStop(); keepAwake(false);
+  const mins=Math.round((Date.now()-new Date(active.started))/60000);
+  alert(`Session logged · ${mins} min · ${done} exercises done. Nice work. 🤙`);
   renderToday();
 }
 
 function _maybeAdvanceWeek(){
-  const wk=state.logs.filter(l=>l.week===state.currentWeek&&l.phase===PROGRAM.phase&&l.code!=="C"&&l.code!=="intake");
-  if(wk.some(l=>l.code==="A")&&wk.some(l=>l.code==="B")&&state.currentWeek<PROGRAM.weeks){
+  const wk=state.logs.filter(l=>(l.program||"own")==="own"&&l.week===state.currentWeek&&l.phase===OWN_PROGRAM.phase&&l.code!=="C"&&l.code!=="intake");
+  if(wk.some(l=>l.code==="A")&&wk.some(l=>l.code==="B")&&state.currentWeek<OWN_PROGRAM.weeks){
     if(confirm(`Both A and B done this week. Advance to Week ${state.currentWeek+1}?`)) state.currentWeek++;
   }
 }
 
 function abandonSession(){
   if(!confirm("Abandon without saving? All entered data is lost.")) return;
-  state.activeSession=null; saveState(); renderToday();
+  state.activeSession=null; saveState(); restStop(); keepAwake(false); renderToday();
 }
 
 /* ============================================================
@@ -1139,33 +1506,57 @@ function abandonSession(){
    ============================================================ */
 function renderProgram(){
   const c=document.getElementById("program-content");
-  c.innerHTML=`
-    <div class="session-card">
-      <div class="badge">Phase ${PROGRAM.phase}</div>
-      <h2>${esc(PROGRAM.phaseName)}</h2>
-      <div class="meta">Weeks 1–${PROGRAM.weeks} · Current: Week ${state.currentWeek}</div>
-    </div>
-    <div class="card" style="margin-bottom:16px">
-      <div class="card-label">Phase principles</div>
-      <ul style="margin-top:8px;padding-left:18px;color:var(--t2);font-size:14px;line-height:1.9">
-        <li>RPE 5–6 only — leave 4–5 reps in reserve.</li>
-        <li>Slow eccentrics — 3-sec descent on primary lifts.</li>
-        <li>Full range of motion. No short reps.</li>
-        <li>Shoulder armour every session. Non-negotiable.</li>
-        <li>Progress reps first, then load.</li>
-      </ul>
-    </div>
-  `;
-  for(const code of ["intake","A","B","C"]){
-    const sess=PROGRAM.sessions[code];
+  const p=getProgram();
+  if(p.id==="own"){
+    document.getElementById("program-sub").textContent="Own plan · 12-week surf-performance block";
+    c.innerHTML=`
+      <div class="session-card">
+        <div class="badge">Phase ${OWN_PROGRAM.phase}</div>
+        <h2>${esc(OWN_PROGRAM.phaseName)}</h2>
+        <div class="meta">Weeks 1–${OWN_PROGRAM.weeks} · Current: Week ${state.currentWeek}</div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-label">Phase principles</div>
+        <ul style="margin-top:8px;padding-left:18px;color:var(--t2);font-size:14px;line-height:1.9">
+          <li>RPE 5–6 only — leave 4–5 reps in reserve.</li>
+          <li>Slow eccentrics — 3-sec descent on primary lifts.</li>
+          <li>Full range of motion. No short reps.</li>
+          <li>Shoulder armour every session. Non-negotiable.</li>
+          <li>Progress reps first, then load.</li>
+        </ul>
+      </div>
+    `;
+  } else {
+    document.getElementById("program-sub").textContent="Ocean Performance Centre · from TeamBuildr";
+    const days=p.order.map(x=>p.sessions[x]).filter(s=>s&&s.dow!=null).map(s=>s.dow).sort().map(d=>DAYS[d]);
+    c.innerHTML=`
+      <div class="session-card">
+        <div class="badge">OPC program</div>
+        <h2>${days.length?esc(days.join(" & ")):"Current block"}</h2>
+        <div class="meta">${esc(p.source||"")}</div>
+      </div>
+      <div class="card" style="margin-bottom:16px">
+        <div class="card-label">How to run it</div>
+        <ul style="margin-top:8px;padding-left:18px;color:var(--t2);font-size:14px;line-height:1.9">
+          <li>Warm-up and prep first, every time.</li>
+          <li>Supersets: A1 → A2 → rest → repeat for all sets.</li>
+          <li>Log weights so next session shows "last time".</li>
+          <li>New block from OPC? Import it below.</li>
+        </ul>
+      </div>
+    `;
+  }
+  const codes = p.id==="own" ? ["intake","A","B","C"] : p.order;
+  for(const code of codes){
+    const sess=p.sessions[code]; if(!sess) continue;
     const card=document.createElement("div");
     card.className="card pressable";
     card.innerHTML=`
       <div class="row between">
         <div>
-          <div class="card-label">${code==="intake"?"Intake":("Session "+code)}</div>
-          <div class="card-title">${esc(sess.name.split("—").slice(1).join("—").trim()||sess.name)}</div>
-          <div class="card-sub">${esc(sess.tag||"")} · ${esc(sess.duration)}</div>
+          <div class="card-label">${esc(sessionLabel(p,code))}</div>
+          <div class="card-title">${esc(p.id==="own"?shortName(sess,code):sess.name)}</div>
+          <div class="card-sub">${[sess.tag,sess.duration].filter(Boolean).map(esc).join(" · ")}</div>
         </div>
         <svg viewBox="0 0 24 24" width="18" height="18" stroke="var(--t3)" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
       </div>
@@ -1173,21 +1564,26 @@ function renderProgram(){
     card.onclick=()=>openSessionModal(code);
     c.appendChild(card);
   }
+  if(p.id==="opc"){
+    const imp=document.createElement("button"); imp.className="btn ghost mt16"; imp.textContent="Import new OPC workout"; imp.onclick=openImport;
+    c.appendChild(imp);
+  }
 }
 
 function openSessionModal(code){
-  const sess=PROGRAM.sessions[code];
+  const p=getProgram();
+  const sess=p.sessions[code];
   document.getElementById("modal-title").textContent=sess.name;
   const b=document.getElementById("modal-body");
-  b.innerHTML=`<p style="font-size:14px;color:var(--t2);margin-bottom:16px">${esc(sess.intent)}</p>`;
-  if(code==="intake"){
+  b.innerHTML=`<p style="font-size:14px;color:var(--t2);margin-bottom:16px">${esc(sess.intent||"")}</p>`;
+  let selW=Math.min(state.currentWeek,OWN_PROGRAM.weeks);
+  if(sess.blocks){
     renderSessionBlocks(b,sess.blocks);
   } else {
     const weekRow=document.createElement("div"); weekRow.className="picker";
-    let selW=Math.min(state.currentWeek,PROGRAM.weeks);
     const contentWrap=document.createElement("div");
     const renderW=(w)=>{ contentWrap.innerHTML=""; renderSessionBlocks(contentWrap,sess.weeklyBlocks[w]); };
-    for(let w=1;w<=3;w++){
+    for(let w=1;w<=OWN_PROGRAM.weeks;w++){
       const btn=document.createElement("button"); btn.className="picker-btn"+(w===selW?" active":"");
       btn.innerHTML=`<div class="p-label">Week</div><div class="p-val">${w}</div>`;
       btn.onclick=()=>{ selW=w; weekRow.querySelectorAll(".picker-btn").forEach(x=>x.classList.remove("active")); btn.classList.add("active"); renderW(w); };
@@ -1197,6 +1593,14 @@ function openSessionModal(code){
     b.appendChild(contentWrap);
     renderW(selW);
   }
+  const go=document.createElement("button"); go.className="btn primary mt16"; go.textContent="Start this session";
+  go.onclick=()=>{ closeModal(); startSession(code,p.id==="own"?selW:state.currentWeek); };
+  b.appendChild(go);
+  if(p.id==="opc"&&p.order.length>1){
+    const del=document.createElement("button"); del.className="btn danger mt8"; del.textContent="Remove this day from the program";
+    del.onclick=()=>{ if(!confirm(`Remove "${sess.name}"? Your logs are kept.`)) return; const np=JSON.parse(JSON.stringify(opcProgram())); delete np.sessions[code]; np.order=np.order.filter(x=>x!==code); state.opc=np; if(state.nextOpc===code){state.nextOpc=null;state.nextOpcPinned=false;} saveState(); closeModal(); renderProgram(); };
+    b.appendChild(del);
+  }
   openModal();
 }
 
@@ -1205,13 +1609,135 @@ function renderSessionBlocks(container,blocks){
     const h=document.createElement("div"); h.className="card-label"; h.style.cssText="margin-top:14px;margin-bottom:6px"; h.textContent=block.heading;
     container.appendChild(h);
     for(const item of block.items){
-      const name=item.ref?EXERCISES[item.ref].name:item.name;
-      const equip=item.ref?EXERCISES[item.ref].equip:null;
+      const ex=exOf(item);
+      const equip=ex?ex.equip:null;
       const card=document.createElement("div"); card.className="card"; card.style.marginBottom="7px";
-      card.innerHTML=`<div class="card-title" style="font-size:15px">${esc(name)}</div><div class="card-sub">${esc(item.prescription)}</div>${equip?`<div style="font-size:11px;color:var(--t3);margin-top:3px">${esc(equip)}</div>`:""}`;
+      card.innerHTML=`<div class="card-title" style="font-size:15px">${item.group?`<span style="color:var(--t3);margin-right:6px">${esc(item.group)}</span>`:""}${esc(itemName(item))}</div><div class="card-sub">${esc(item.prescription||"")}</div>${equip?`<div style="font-size:11px;color:var(--t3);margin-top:3px">${esc(equip)}</div>`:""}`;
+      if(ex){ card.classList.add("pressable"); card.onclick=()=>openExerciseModal(item.ref); }
       container.appendChild(card);
     }
   }
+}
+
+/* ============================================================
+   OPC IMPORT (paste a TeamBuildr workout)
+   ============================================================ */
+const normName = s => String(s).toLowerCase().replace(/&/g," and ").replace(/[^a-z0-9]+/g," ").trim();
+const OPC_ALIASES = {
+  "angry cat happy cat":"cat-cow", "cat cow":"cat-cow",
+  "worlds greatest stretch":"worlds-greatest", "world s greatest stretch":"worlds-greatest",
+  "supine hip openers":"hip-openers", "hip openers":"hip-openers",
+  "rotaional single snap down":"rotational-snap-down", "rotational single snap down":"rotational-snap-down",
+  "hurdle pull through ankle weights":"hurdle-pull-through", "hurdle pull through":"hurdle-pull-through",
+  "barbell reverse split squats":"bb-reverse-split-squat", "barbell reverse split squat":"bb-reverse-split-squat",
+  "cable rtp s row to punch":"cable-rtp", "cable rtps row to punch":"cable-rtp", "cable rtp row to punch":"cable-rtp",
+  "bulgarians medial":"bulgarians-medial", "incline bench cable hamstring curl":"incline-cable-ham-curl",
+  "prone cable internal hip rotations":"prone-cable-hip-ir", "seated cable external hip rotations":"seated-cable-hip-er",
+  "hamstring iso inner range":"hamstring-iso-inner", "iso single glute hold w ball overhead reach 3 way":"iso-glute-hold-reach",
+  "supine banded psoas leg lifts":"supine-banded-psoas", "nordics":"nordics", "hk woodcutters":"hk-woodcutters",
+  "cable abductions":"cable-abductions", "hip flexor lean back":"hip-flexor-lean-back", "quad firehydrants":"quad-firehydrants", "hk 3 way lunge":"hk-3-way-lunge", "ankle stability 1":"ankle-stability-1",
+  "t spine extension 1":"t-spine-extension-1", "prayer sit to upward dog":"prayer-sit-to-updog",
+};
+function refForName(name){
+  const n=normName(name);
+  if(OPC_ALIASES[n]) return OPC_ALIASES[n];
+  for(const [ref,ex] of Object.entries(EXERCISES)) if(normName(ex.name)===n) return ref;
+  return "x-"+n.replace(/ /g,"-").slice(0,60);
+}
+const OPC_TYPE_HINT = (()=>{ const m={}; for(const s of Object.values(OPC_DEFAULT.sessions)) for(const b of s.blocks) for(const it of b.items) if(it.ref&&it.type!=="none") m[it.ref]=it.type; return m; })();
+
+function parseTeamBuildr(text){
+  const lines=text.split(/\r?\n/).map(l=>l.replace(/[\s |]+/g," ").trim()).filter(Boolean);
+  const mainRe=/^(.*?)\s*\(\s*(\d+)\s*[x×]\s*(\d+)\s*(secs?\.?|seconds?|s)?\s*\)\s*(.*)$/i;
+  const prescLike=l=>/^\d/.test(l)||/^(complete|hold|with|regress|go |each|per |rest|tempo|slow)/i.test(l)||/\b\d+\s*(reps?|times|each|secs?|seconds|rocks|m|metres|meters)\b/i.test(l);
+  let dow=null, pending=null, last=null, lastKind=null;
+  const warm=[], prep=[], groups={}, gOrder=[], newEx={};
+  const mk=(name)=>{ const ref=refForName(name); if(!EXERCISES[ref]&&!(state.customEx||{})[ref]) newEx[ref]={name:name.replace(/\s+/g," ").trim(),cat:"OPC · Imported",equip:"",cues:"",video:yt(name+" exercise")}; return ref; };
+  for(const l of lines){
+    const dm=l.toLowerCase().match(/workout for (sunday|monday|tuesday|wednesday|thursday|friday|saturday)/);
+    if(dm){ dow=DAYS.map(d=>d.toLowerCase()).indexOf(dm[1]); continue; }
+    if(/^(kayan\b|workout reminder|print or complete|https?:|to stop rec|click here|teambuildr|here is your)/i.test(l)) continue;
+    if(/^[A-H]$/.test(l)){ pending=l; continue; }
+    const m=l.match(mainRe);
+    if(m&&m[1]){
+      const name=m[1].trim(), sets=+m[2], n=+m[3], isTime=!!m[4];
+      const ref=mk(name);
+      const type=isTime?"tm":(OPC_TYPE_HINT[ref]||"wr");
+      const item={ref,prescription:`${sets} × ${n}${isTime?" sec":""}`,type,sets};
+      if(isTime) item.target=n; else item.reps=n;
+      if(!EXERCISES[ref]) item.name=name;
+      if(m[5]) item.prescription+=" · "+m[5];
+      if(pending){ if(!groups[pending]){ groups[pending]=[]; gOrder.push(pending); } groups[pending].push(item); item.group=pending+groups[pending].length; pending=null; }
+      else prep.push(item);
+      last=item; lastKind="main"; continue;
+    }
+    if(lastKind==="main"&&(/^[a-z]/.test(l)||/^(with|regress|hold|each|tempo|slow|rest)\b/i.test(l))){ last.prescription+=" · "+l; continue; }
+    if(lastKind==="warm"&&!last.prescription&&prescLike(l)){ last.prescription=l; continue; }
+    // circuit sub-steps ("Complete Each Exercise" + "Heel Walks one length of the room" …) fold into the parent
+    if(lastKind==="warm"&&/complete each/i.test(last.prescription)&&/\blengths?\b|\blaps?\b|\bmet(re|er)s?\b/i.test(l)){
+      const step=l.replace(/\s+(one|1|two|2)?\s*(length|lap).*$/i,"").trim();
+      last.steps=(last.steps||[]).concat(step);
+      last.prescription="Complete each, one length: "+last.steps.join(" · ");
+      continue;
+    }
+    if(prep.length||gOrder.length){ if(last){ last.prescription+=" · "+l; } continue; }
+    const ref=mk(l);
+    const item={ref,prescription:"",type:"none"};
+    if(!EXERCISES[ref]||normName(EXERCISES[ref].name)!==normName(l)) item.name=l;   // keep OPC's wording for warm-ups
+    warm.push(item); last=item; lastKind="warm";
+  }
+  const blocks=[];
+  if(warm.length) blocks.push({heading:"Warm-up & mobility",items:warm});
+  if(prep.length) blocks.push({heading:"Prep & power",items:prep});
+  for(const g of gOrder){ const n=groups[g].length; blocks.push({heading:(n===1?"Block ":n===2?"Superset ":n===3?"Tri-set ":"Circuit ")+g,items:groups[g]}); }
+  return {dow,blocks,newEx,count:warm.length+prep.length+gOrder.reduce((a,g)=>a+groups[g].length,0)};
+}
+
+function openImport(){
+  document.getElementById("modal-title").textContent="Import OPC workout";
+  const b=document.getElementById("modal-body");
+  b.innerHTML=`<p style="font-size:13px;color:var(--t2);margin-bottom:12px;line-height:1.5">Open the TeamBuildr workout reminder email (or the workout in TeamBuildr), select all the text, copy it and paste it here. Supersets (A, B, C…), sets × reps and isometric holds are picked up automatically.</p>`;
+  const ta=document.createElement("textarea"); ta.className="form-input import-box"; ta.placeholder="Here is your workout for Tuesday…\nAnkle Stability 1\nComplete Each Exercise\n…\nA\nBulgarians Medial (4 X 8)\n…";
+  b.appendChild(ta);
+  const prev=document.createElement("div"); prev.className="imp-preview"; b.appendChild(prev);
+  const actions=document.createElement("div"); b.appendChild(actions);
+  let parsed=null;
+  const update=()=>{
+    parsed=ta.value.trim()?parseTeamBuildr(ta.value):null;
+    actions.innerHTML="";
+    if(!parsed||!parsed.count){ prev.innerHTML=ta.value.trim()?"Couldn't find any exercises in that text.":""; return; }
+    prev.innerHTML=`<div><b style="color:var(--t1)">${parsed.count} exercises</b>${parsed.dow!=null?` · ${DAYS[parsed.dow]}`:""}${Object.keys(parsed.newEx).length?` · ${Object.keys(parsed.newEx).length} new to the library`:""}</div>`+
+      parsed.blocks.map(bl=>`<div class="grp">${esc(bl.heading)}</div>`+bl.items.map(it=>`${it.group?esc(it.group)+" · ":""}${esc(it.name||EXERCISES[it.ref].name)} <span style="color:var(--t3)">${esc(it.prescription)}</span>`).join("<br>")).join("");
+    const p=opcProgram();
+    const lbl=document.createElement("div"); lbl.className="card-label"; lbl.style.margin="6px 0 8px"; lbl.textContent="Save as"; actions.appendChild(lbl);
+    for(const code of p.order){
+      const s=p.sessions[code]; const btn=document.createElement("button"); btn.className="btn ghost mt8"; btn.textContent=`Replace ${s.short||s.name}`;
+      btn.onclick=()=>saveImported(parsed,code); actions.appendChild(btn);
+    }
+    const add=document.createElement("button"); add.className="btn primary mt8"; add.textContent="Add as a new day"; add.onclick=()=>saveImported(parsed,null); actions.appendChild(add);
+  };
+  ta.addEventListener("input",update);
+  openModal();
+}
+
+function saveImported(parsed,code){
+  const np=JSON.parse(JSON.stringify(opcProgram()));
+  const isNew=!code;
+  if(isNew){ let i=1; while(np.sessions["T"+i]) i++; code="T"+i; np.order.push(code); }
+  const old=np.sessions[code]||{};
+  const dow=parsed.dow!=null?parsed.dow:(old.dow!=null?old.dow:null);
+  const dayNo=np.order.indexOf(code)+1;
+  np.sessions[code]={ code, dow,
+    name:`OPC Day ${dayNo}${dow!=null?" · "+DAYS[dow]:""}`,
+    short:`Day ${dayNo}${dow!=null?" · "+DAYS[dow].slice(0,3):""}`,
+    tag:"Imported from TeamBuildr", duration:old.duration||"~60 min",
+    intent:"OPC program from TeamBuildr. Run each superset back to back (A1 → A2), rest, repeat.",
+    blocks:parsed.blocks };
+  np.source=`TeamBuildr · updated ${new Date().toLocaleDateString([],{day:"numeric",month:"short",year:"numeric"})}`;
+  state.customEx=Object.assign(state.customEx||{},parsed.newEx);
+  state.opc=np; state.programId="opc"; saveState();
+  closeModal(); alert(`Saved as ${np.sessions[code].name}.`);
+  renderProgram();
 }
 
 /* ============================================================
@@ -1221,15 +1747,19 @@ function renderLog(){
   const c=document.getElementById("log-content");
   if(state.logs.length===0){ c.innerHTML=`<div class="empty"><div class="empty-icon">◼</div><div class="empty-text">No sessions logged yet</div><div class="empty-sub">Complete a session in Today to see it here.</div></div>`; return; }
   c.innerHTML="";
+  let curMonth=null;
   for(const log of state.logs){
     const d=new Date(log.date);
+    const mk=d.toLocaleDateString([],{year:"numeric",month:"long"});
+    if(mk!==curMonth){ const h=document.createElement("div"); h.className="month-hdr"; h.textContent=mk; c.appendChild(h); curMonth=mk; }
     const done=Object.values(log.items).filter(i=>i.done).length;
     const total=Object.keys(log.items).length;
+    const mins=log.started?Math.round((d-new Date(log.started))/60000):null;
     const item=document.createElement("div"); item.className="log-item";
     item.innerHTML=`
       <div>
         <div class="log-title">${esc(log.sessionName)}</div>
-        <div class="log-date">Week ${log.week} · ${d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})} · ${d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}</div>
+        <div class="log-date">${log.week?`Week ${log.week} · `:""}${d.toLocaleDateString([],{weekday:"short",month:"short",day:"numeric"})} · ${d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})}${mins!=null&&mins>0?` · ${mins} min`:""}</div>
       </div>
       <div class="log-badge">${done}/${total}</div>
     `;
@@ -1242,14 +1772,14 @@ function openLogModal(log){
   document.getElementById("modal-title").textContent=log.sessionName;
   const b=document.getElementById("modal-body");
   const d=new Date(log.date);
-  b.innerHTML=`<p style="font-size:13px;color:var(--t2);margin-bottom:16px">${d.toLocaleDateString([],{weekday:"long",year:"numeric",month:"short",day:"numeric"})} · Week ${log.week}</p>`;
+  b.innerHTML=`<p style="font-size:13px;color:var(--t2);margin-bottom:16px">${d.toLocaleDateString([],{weekday:"long",year:"numeric",month:"short",day:"numeric"})}${log.week?` · Week ${log.week}`:""}</p>`;
   for(const[k,entry] of Object.entries(log.items)){
     const card=document.createElement("div"); card.className="card"; card.style.marginBottom="7px";
-    const sets=(entry.sets||[]).filter(s=>Object.values(s).some(v=>v!==""));
-    const setsStr=sets.length?sets.map((s,i)=>{ if(entry.type==="wr") return `S${i+1}: ${s.w||"—"} kg × ${s.r||"—"}${s.rpe?` @${s.rpe}`:""}`; if(entry.type==="tm") return `S${i+1}: ${s.t||"—"} sec`; if(entry.type==="rp") return `S${i+1}: ${s.r||"—"}`; if(entry.type==="ds") return `S${i+1}: ${s.d||"—"} m`; if(entry.type==="wt") return `S${i+1}: ${s.w||"—"} kg × ${s.d||"—"} m`; return ""; }).join(" · "):"";
+    const sets=filledSets(entry.sets);
+    const setsStr=sets.length?setsSummary(entry.type,sets):"";
     card.innerHTML=`
       <div class="row between" style="margin-bottom:4px">
-        <div class="card-title" style="font-size:14px">${esc(entry.name||"(unnamed)")}</div>
+        <div class="card-title" style="font-size:14px">${entry.group?`<span style="color:var(--t3);margin-right:6px">${esc(entry.group)}</span>`:""}${esc(entry.name||"(unnamed)")}</div>
         <span class="chip ${entry.done?"chip-green":"chip-default"}" style="font-size:11px">${entry.done?"Done":"Skipped"}</span>
       </div>
       <div class="card-sub" style="font-size:12px">${esc(entry.prescription||"")}</div>
@@ -1270,43 +1800,63 @@ function openLogModal(log){
 function renderProgress(){
   const c=document.getElementById("progress-content");
   const total=state.logs.filter(l=>l.code!=="intake").length;
-  const thisWk=state.logs.filter(l=>l.week===state.currentWeek&&l.phase===PROGRAM.phase).length;
+  const ws=weekStart();
+  const thisWk=state.logs.filter(l=>new Date(l.date)>=ws).length;
+  const surfsWk=state.surfJournal.filter(s=>new Date(s.date+"T12:00")>=ws).length;
+  const last28=state.logs.filter(l=>Date.now()-new Date(l.date)<28*864e5).length;
   c.innerHTML=`
     <div class="stat-grid">
-      <div class="stat-card"><div class="s-label">Total sessions</div><div class="s-val">${total}</div></div>
-      <div class="stat-card"><div class="s-label">Week ${state.currentWeek}</div><div class="s-val">${thisWk}</div></div>
+      <div class="stat-card"><div class="s-label">This week</div><div class="s-val">${thisWk}</div><div style="font-size:12px;color:var(--t3)">gym · ${surfsWk} surf${surfsWk===1?"":"s"}</div></div>
+      <div class="stat-card"><div class="s-label">Last 4 weeks</div><div class="s-val">${last28}</div><div style="font-size:12px;color:var(--t3)">${total} sessions total</div></div>
     </div>
-    <div class="card-label" style="margin-bottom:10px">Power benchmarks</div>
   `;
-  const bCard=document.createElement("div"); bCard.className="card";
-  bCard.innerHTML=`<div class="bench-row" style="padding-top:0"><span class="b-name" style="color:var(--t3);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase">Test</span><span class="bench-head">Wk 1</span><span class="bench-head">Wk 12</span></div>`;
-  [{name:"Standing broad jump",key:"broad_jump",unit:"cm"},{name:"Rot. throw (L)",key:"rot_throw_l",unit:"m"},{name:"Rot. throw (R)",key:"rot_throw_r",unit:"m"},{name:"Box jump max",key:"box_jump",unit:"in"}].forEach(b=>{
-    const w1=state.benchmarks.week1[b.key], w12=state.benchmarks.week12[b.key];
-    const row=document.createElement("div"); row.className="bench-row";
-    row.innerHTML=`<span class="b-name">${esc(b.name)}</span><span class="bench-val ${w1?"":"empty"}">${w1?w1+" "+b.unit:"—"}</span><span class="bench-val ${w12?"":"empty"}">${w12?w12+" "+b.unit:"—"}</span>`;
-    bCard.appendChild(row);
-  });
-  c.appendChild(bCard);
-  const top=["goblet-squat","rdl-bb","db-bench-neutral","lat-pulldown","seated-cable-row","db-lateral-raise"];
-  let hasStrength=false;
-  for(const ref of top){
-    const history=exerciseHistory(ref);
-    if(!history.length) continue;
-    hasStrength=true;
-    const latest=history[0]; const first=history[history.length-1];
-    const dW=(latest.bestWeight-first.bestWeight);
-    const card=document.createElement("div"); card.className="card";
-    card.innerHTML=`
-      <div class="card-title" style="font-size:15px;margin-bottom:8px">${esc(EXERCISES[ref].name)}</div>
-      <div class="row between">
-        <span style="font-size:13px;color:var(--t2)">Latest: ${latest.bestWeight} kg × ${latest.bestReps}</span>
-        ${history.length>1?`<span style="font-size:13px;font-weight:700;color:${dW>=0?"var(--green)":"var(--red)"}">${dW>=0?"+":""}${dW} kg</span>`:`<span class="chip chip-default" style="font-size:11px">Baseline</span>`}
-      </div>
-      <div style="font-size:12px;color:var(--t3);margin-top:5px">${history.length} session${history.length>1?"s":""} logged</div>
-    `;
-    c.appendChild(card);
+  const hasBench=Object.values(state.benchmarks.week1).some(Boolean)||Object.values(state.benchmarks.week12).some(Boolean);
+  if(hasBench||state.programId==="own"){
+    c.insertAdjacentHTML("beforeend",`<div class="card-label" style="margin-bottom:10px">Power benchmarks</div>`);
+    const bCard=document.createElement("div"); bCard.className="card";
+    bCard.innerHTML=`<div class="bench-row" style="padding-top:0"><span class="b-name" style="color:var(--t3);font-size:11px;font-weight:700;letter-spacing:0.06em;text-transform:uppercase">Test</span><span class="bench-head">Wk 1</span><span class="bench-head">Wk 12</span></div>`;
+    [{name:"Standing broad jump",key:"broad_jump",unit:"cm"},{name:"Rot. throw (L)",key:"rot_throw_l",unit:"m"},{name:"Rot. throw (R)",key:"rot_throw_r",unit:"m"},{name:"Box jump max",key:"box_jump",unit:"in"}].forEach(b=>{
+      const w1=state.benchmarks.week1[b.key], w12=state.benchmarks.week12[b.key];
+      const row=document.createElement("div"); row.className="bench-row";
+      row.innerHTML=`<span class="b-name">${esc(b.name)}</span><span class="bench-val ${w1?"":"empty"}">${w1?esc(w1)+" "+b.unit:"—"}</span><span class="bench-val ${w12?"":"empty"}">${w12?esc(w12)+" "+b.unit:"—"}</span>`;
+      bCard.appendChild(row);
+    });
+    c.appendChild(bCard);
   }
-  if(!hasStrength&&total===0){ c.insertAdjacentHTML("beforeend",`<div class="empty"><div class="empty-icon">↑</div><div class="empty-text">No data yet</div><div class="empty-sub">Run the intake session to set baselines.</div></div>`); }
+  // Every exercise that has weights logged, most recently trained first
+  const refs=new Map();
+  for(const log of state.logs) for(const e of Object.values(log.items||{})) if(e.ref&&e.type==="wr"&&!refs.has(e.ref)) refs.set(e.ref,e.name);
+  const rows=[];
+  for(const [ref,nm] of refs){ const h=exerciseHistory(ref); if(h.length) rows.push({ref,nm,h}); }
+  if(rows.length){
+    c.insertAdjacentHTML("beforeend",`<div class="card-label" style="margin:20px 0 10px">Strength · best set per session</div>`);
+    for(const {ref,nm,h} of rows){
+      const latest=h[0], first=h[h.length-1];
+      const dW=Math.round((latest.bestWeight-first.bestWeight)*10)/10;
+      const ex=allExercises()[ref];
+      const card=document.createElement("div"); card.className="card pressable";
+      const spark=h.length>1?sparkline(h.slice().reverse().map(x=>x.bestWeight)):"";
+      card.innerHTML=`
+        <div class="row between" style="margin-bottom:6px">
+          <div class="card-title" style="font-size:15px">${esc(ex?ex.name:nm)}</div>
+          ${spark}
+        </div>
+        <div class="row between">
+          <span style="font-size:13px;color:var(--t2)">Latest: ${latest.bestWeight} kg × ${latest.bestReps}</span>
+          ${h.length>1?`<span style="font-size:13px;font-weight:700;color:${dW>=0?"var(--green)":"var(--red)"}">${dW>=0?"+":""}${dW} kg</span>`:`<span class="chip chip-default" style="font-size:11px">Baseline</span>`}
+        </div>
+        <div style="font-size:12px;color:var(--t3);margin-top:5px">${h.length} session${h.length>1?"s":""} · last ${esc(daysAgo(latest.date))}</div>
+      `;
+      if(ex) card.onclick=()=>openExerciseModal(ref);
+      c.appendChild(card);
+    }
+  }
+  if(!rows.length&&total===0){ c.insertAdjacentHTML("beforeend",`<div class="empty"><div class="empty-icon">↑</div><div class="empty-text">No data yet</div><div class="empty-sub">Log weights in a session to track strength here.</div></div>`); }
+}
+function sparkline(vals){
+  const w=72,h=22,min=Math.min(...vals),max=Math.max(...vals),rng=(max-min)||1;
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1))*w},${h-2-((v-min)/rng)*(h-4)}`).join(" ");
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="flex:none"><polyline points="${pts}" fill="none" stroke="var(--green)" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
 
 /* ============================================================
@@ -1319,9 +1869,14 @@ function renderSurf(){
   c.appendChild(addBtn);
   const sorted=[...state.surfJournal].sort((a,b)=>new Date(b.date)-new Date(a.date));
   if(!sorted.length){ c.insertAdjacentHTML("beforeend",`<div class="empty"><div class="empty-icon">~</div><div class="empty-text">No surfs logged</div><div class="empty-sub">One line per session. It adds up.</div></div>`); return; }
+  const ms30=30*864e5, recent=sorted.filter(s=>Date.now()-new Date(s.date+"T12:00")<ms30);
+  if(recent.length){
+    const hrs=recent.reduce((a,s)=>a+(parseFloat(s.hours)||0),0), waves=recent.reduce((a,s)=>a+(parseInt(s.waves)||0),0);
+    c.insertAdjacentHTML("beforeend",`<div class="stat-grid"><div class="stat-card"><div class="s-label">Last 30 days</div><div class="s-val">${recent.length}</div><div style="font-size:12px;color:var(--t3)">surfs · ${Math.round(hrs*10)/10} hr</div></div><div class="stat-card"><div class="s-label">Waves</div><div class="s-val">${waves}</div><div style="font-size:12px;color:var(--t3)">last 30 days</div></div></div>`);
+  }
   let curMonth=null;
   for(const s of sorted){
-    const d=new Date(s.date);
+    const d=new Date(s.date+"T12:00");
     const mk=d.toLocaleDateString([],{year:"numeric",month:"long"});
     if(mk!==curMonth){ const h=document.createElement("div"); h.className="month-hdr"; h.textContent=mk; c.appendChild(h); curMonth=mk; }
     const item=document.createElement("div"); item.className="surf-item";
@@ -1329,9 +1884,9 @@ function renderSurf(){
       <div class="surf-top"><span>${d.toLocaleDateString([],{weekday:"short",day:"numeric",month:"short"})}</span><span>${esc(s.spot||"")}</span></div>
       ${s.conditions?`<div class="surf-cond">${esc(s.conditions)}</div>`:""}
       <div class="surf-chips">
-        <span class="surf-chip">${s.hours||"?"} hr</span>
-        <span class="surf-chip">${s.waves||"?"} waves</span>
-        <span class="surf-chip felt">${s.felt||"?"}/5 feeling</span>
+        <span class="surf-chip">${esc(s.hours||"?")} hr</span>
+        <span class="surf-chip">${esc(s.waves||"?")} waves</span>
+        <span class="surf-chip felt">${esc(s.felt||"?")}/5 feeling</span>
       </div>
       ${s.note?`<div class="surf-note">${esc(s.note)}</div>`:""}
     `;
@@ -1344,16 +1899,20 @@ function openSurfForm(existing){
   const isEdit=!!(existing&&existing.id);
   document.getElementById("modal-title").textContent=isEdit?"Edit surf":"Log a surf";
   const b=document.getElementById("modal-body");
-  const data=isEdit?{...existing}:{id:"surf_"+Date.now(),date:new Date().toISOString().slice(0,10),spot:"",hours:"",waves:"",conditions:"",felt:3,note:""};
+  const today=new Date(); const localISO=new Date(today-today.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+  const data=isEdit?{...existing}:{id:"surf_"+Date.now(),date:localISO,spot:"",hours:"",waves:"",conditions:"",felt:3,note:""};
   b.innerHTML="";
   const fg=(label,input)=>{ const g=document.createElement("div"); g.className="form-group"; g.innerHTML=`<label class="form-label">${label}</label>`; g.appendChild(input); return g; };
   const inp=(type,mode,placeholder,val,cb)=>{ const i=document.createElement("input"); i.type=type; i.className="form-input"; i.inputMode=mode; i.placeholder=placeholder; i.value=val||""; i.addEventListener("input",e=>cb(e.target.value)); return i; };
 
   b.appendChild(fg("Date",inp("date","","",data.date,v=>data.date=v)));
+  const spots=["Alex Headlands","Maroochydore","Kawana","Other"];
+  state.surfJournal.forEach(s=>{ if(s.spot&&!spots.includes(s.spot)) spots.splice(spots.length-1,0,s.spot); });
   const sel=document.createElement("select"); sel.className="form-input";
-  ["","Alex Headlands","Maroochydore","Kawana","Other"].forEach(s=>{ const o=document.createElement("option"); o.value=s; o.textContent=s||"— pick spot —"; if(s===data.spot) o.selected=true; sel.appendChild(o); });
-  sel.addEventListener("change",e=>data.spot=e.target.value);
-  b.appendChild(fg("Spot",sel));
+  ["",...spots].forEach(s=>{ const o=document.createElement("option"); o.value=s; o.textContent=s||"— pick spot —"; if(s===data.spot) o.selected=true; sel.appendChild(o); });
+  const other=inp("text","","Spot name",spots.includes(data.spot)?"":data.spot,v=>data.spot=v); other.style.marginTop="8px"; other.style.display=data.spot==="Other"?"block":"none";
+  sel.addEventListener("change",e=>{ data.spot=e.target.value; other.style.display=e.target.value==="Other"?"block":"none"; if(e.target.value==="Other"){ data.spot=""; other.value=""; other.focus(); } });
+  const sg=fg("Spot",sel); sg.appendChild(other); b.appendChild(sg);
   b.appendChild(fg("Hours in water",inp("number","decimal","1.0",data.hours,v=>data.hours=v)));
   b.appendChild(fg("Waves caught",inp("number","numeric","10",data.waves,v=>data.waves=v)));
   b.appendChild(fg("Conditions",inp("text","","3ft ESE, light offshore, mid tide",data.conditions,v=>data.conditions=v)));
@@ -1385,22 +1944,29 @@ function renderLibrary(){
   renderLibList("");
 }
 
+function inCurrentProgram(){
+  const set=new Set(); const p=getProgram();
+  for(const s of Object.values(p.sessions)) for(const b of (s.blocks||Object.values(s.weeklyBlocks).flat())) for(const it of b.items) if(it.ref) set.add(it.ref);
+  return set;
+}
 function renderLibList(q){
   const wrap=document.getElementById("lib-list"); wrap.innerHTML="";
   const lower=q.toLowerCase().trim();
+  const cur=inCurrentProgram();
   const byCat={};
-  for(const[ref,ex] of Object.entries(EXERCISES)){
+  for(const[ref,ex] of Object.entries(allExercises())){
     if(lower&&!(ex.name.toLowerCase().includes(lower)||ex.cat.toLowerCase().includes(lower))) continue;
     if(!byCat[ex.cat]) byCat[ex.cat]=[];
     byCat[ex.cat].push([ref,ex]);
   }
-  const cats=Object.keys(byCat).sort();
+  const isOpc=c=>c.startsWith("OPC");
+  const cats=Object.keys(byCat).sort((a,b)=> (isOpc(a)===isOpc(b)) ? a.localeCompare(b) : (isOpc(a)?-1:1) );
   if(!cats.length){ wrap.innerHTML=`<div class="empty"><div class="empty-text">No matches</div></div>`; return; }
   for(const cat of cats){
     const h=document.createElement("div"); h.className="lib-cat"; h.textContent=cat; wrap.appendChild(h);
     for(const[ref,ex] of byCat[cat]){
       const item=document.createElement("div"); item.className="lib-item";
-      item.innerHTML=`<div><div class="lib-name">${esc(ex.name)}</div></div><div class="lib-equip">${esc(ex.equip)}</div>`;
+      item.innerHTML=`<div><div class="lib-name">${esc(ex.name)}</div>${cur.has(ref)?`<div style="font-size:11px;color:var(--green);font-weight:600;margin-top:2px">In current program</div>`:""}</div><div class="lib-equip">${esc(ex.equip||"")}</div>`;
       item.onclick=()=>openExerciseModal(ref);
       wrap.appendChild(item);
     }
@@ -1408,27 +1974,28 @@ function renderLibList(q){
 }
 
 function openExerciseModal(ref){
-  const ex=EXERCISES[ref];
+  const ex=allExercises()[ref];
+  if(!ex) return;
   document.getElementById("modal-title").textContent=ex.name;
   const b=document.getElementById("modal-body");
-  b.innerHTML="";
   b.innerHTML=`
     <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px">
       <span class="chip chip-default">${esc(ex.cat)}</span>
-      <span class="chip chip-default">${esc(ex.equip)}</span>
+      ${ex.equip?`<span class="chip chip-default">${esc(ex.equip)}</span>`:""}
     </div>
-    <div class="card-label">Coach cue</div>
-    <p style="font-size:15px;line-height:1.6;color:var(--t1);margin-top:6px;margin-bottom:16px">${esc(ex.cues)}</p>
-    <a href="${ex.video}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--blue);text-decoration:none">
+    ${ex.cues?`<div class="card-label">Coach cue</div>
+    <p style="font-size:15px;line-height:1.6;color:var(--t1);margin-top:6px;margin-bottom:16px">${esc(ex.cues)}</p>`:`<p style="font-size:14px;color:var(--t2);margin-bottom:16px">No cue saved yet. Ask Kerry at OPC how to run it.</p>`}
+    ${ex.cat.startsWith("OPC")?`<div class="note-box">Quick reminder only. If it differs from how OPC coached it, do it the OPC way.</div>`:""}
+    ${ex.video?`<a href="${esc(ex.video)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:600;color:var(--blue);text-decoration:none">
       <svg viewBox="0 0 24 24" width="16" height="16" stroke="currentColor" fill="none" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
       Watch video tutorial
-    </a>
+    </a>`:""}
   `;
   const history=exerciseHistory(ref);
   if(history.length){
     const hdr=document.createElement("div"); hdr.className="card-label"; hdr.style.marginTop="20px"; hdr.textContent="Your history";
     b.appendChild(hdr);
-    for(const h of history.slice(0,5)){
+    for(const h of history.slice(0,6)){
       const card=document.createElement("div"); card.className="card"; card.style.cssText="margin-bottom:6px;padding:12px 14px";
       card.innerHTML=`<div style="font-size:12px;color:var(--t2)">${new Date(h.date).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"})}</div><div style="font-size:15px;font-weight:600;margin-top:2px">Best: ${h.bestWeight} kg × ${h.bestReps}</div>`;
       b.appendChild(card);
@@ -1443,26 +2010,48 @@ function openExerciseModal(ref){
 function openSettings(){
   document.getElementById("modal-title").textContent="Settings";
   const b=document.getElementById("modal-body");
-  b.innerHTML=`
-    <div class="card-label">Week</div>
-    <p style="font-size:13px;color:var(--t2);margin-bottom:10px">Phase ${state.currentPhase} · Week ${state.currentWeek}</p>
-  `;
-  const wkRow=document.createElement("div"); wkRow.className="btn-row"; wkRow.style.marginBottom="20px";
-  const prevBtn=document.createElement("button"); prevBtn.className="btn ghost"; prevBtn.textContent="← Previous week";
-  prevBtn.onclick=()=>{ if(state.currentWeek>1){state.currentWeek--;saveState();openSettings();renderToday();} };
-  const nextBtn=document.createElement("button"); nextBtn.className="btn ghost"; nextBtn.textContent="Next week →";
-  nextBtn.onclick=()=>{ if(state.currentWeek<PROGRAM.weeks){state.currentWeek++;saveState();openSettings();renderToday();} };
-  wkRow.appendChild(prevBtn); wkRow.appendChild(nextBtn); b.appendChild(wkRow);
+  b.innerHTML=`<div class="card-label" style="margin-bottom:8px">Program</div>`;
+  const pRow=document.createElement("div"); pRow.className="picker";
+  [["opc","OPC","TeamBuildr"],["own","Own plan","Phase 1 · A/B/C"]].forEach(([id,l,s])=>{
+    const btn=document.createElement("button"); btn.className="picker-btn"+(state.programId===id?" active":"");
+    btn.innerHTML=`<div class="p-label">${esc(s)}</div><div class="p-val">${esc(l)}</div>`;
+    btn.onclick=()=>{ state.programId=id; saveState(); openSettings(); renderToday(); };
+    pRow.appendChild(btn);
+  });
+  b.appendChild(pRow);
 
-  b.insertAdjacentHTML("beforeend",`<div class="card-label" style="margin-bottom:8px">Next session</div>`);
+  const p=getProgram();
+  if(p.id==="own"){
+    b.insertAdjacentHTML("beforeend",`<div class="card-label" style="margin-top:6px">Week</div><p style="font-size:13px;color:var(--t2);margin-bottom:10px">Phase ${state.currentPhase} · Week ${state.currentWeek}</p>`);
+    const wkRow=document.createElement("div"); wkRow.className="btn-row"; wkRow.style.marginBottom="20px";
+    const prevBtn=document.createElement("button"); prevBtn.className="btn ghost"; prevBtn.textContent="← Previous week";
+    prevBtn.onclick=()=>{ if(state.currentWeek>1){state.currentWeek--;saveState();openSettings();renderToday();} };
+    const nextBtn=document.createElement("button"); nextBtn.className="btn ghost"; nextBtn.textContent="Next week →";
+    nextBtn.onclick=()=>{ if(state.currentWeek<OWN_PROGRAM.weeks){state.currentWeek++;saveState();openSettings();renderToday();} };
+    wkRow.appendChild(prevBtn); wkRow.appendChild(nextBtn); b.appendChild(wkRow);
+  }
+
+  b.insertAdjacentHTML("beforeend",`<div class="card-label" style="margin:6px 0 8px">Next session</div>`);
   const ssRow=document.createElement("div"); ssRow.className="picker";
-  for(const code of ["A","B","C"]){
-    const btn=document.createElement("button"); btn.className="picker-btn"+(state.nextSession===code?" active":"");
-    btn.innerHTML=`<div class="p-label">Session</div><div class="p-val">${code}</div>`;
-    btn.onclick=()=>{ state.nextSession=code; saveState(); openSettings(); renderToday(); };
+  const next=suggestedSession();
+  for(const code of (p.id==="own"?["A","B","C"]:p.order)){
+    const s=p.sessions[code]; if(!s) continue;
+    const btn=document.createElement("button"); btn.className="picker-btn"+(next===code?" active":"");
+    btn.innerHTML=p.id==="own"?`<div class="p-label">Session</div><div class="p-val">${code}</div>`:`<div class="p-label">OPC</div><div class="p-val" style="font-size:14px">${esc(s.short||code)}</div>`;
+    btn.onclick=()=>{ if(p.id==="own") state.nextSession=code; else { state.nextOpc=code; state.nextOpcPinned=true; } saveState(); openSettings(); renderToday(); };
     ssRow.appendChild(btn);
   }
   b.appendChild(ssRow);
+
+  if(p.id==="opc"){
+    b.insertAdjacentHTML("beforeend",`<div class="divider"></div><div class="card-label" style="margin-bottom:6px">OPC workouts</div><p style="font-size:13px;color:var(--t2);margin-bottom:12px">${esc(p.source||"")}</p>`);
+    const imp=document.createElement("button"); imp.className="btn ghost"; imp.textContent="Import new OPC workout"; imp.onclick=openImport; b.appendChild(imp);
+    if(state.opc){
+      const rs=document.createElement("button"); rs.className="btn ghost mt8"; rs.textContent="Restore built-in OPC block";
+      rs.onclick=()=>{ if(!confirm("Go back to the built-in Day 1 / Day 2 OPC block? Your logs are kept.")) return; state.opc=null; state.nextOpc=null; state.nextOpcPinned=false; saveState(); openSettings(); renderToday(); };
+      b.appendChild(rs);
+    }
+  }
 
   b.insertAdjacentHTML("beforeend",`<div class="divider"></div><div class="card-label" style="margin-bottom:6px">Backup</div><p style="font-size:13px;color:var(--t2);margin-bottom:12px">Data lives only in this browser. Export JSON to back up or move to a new device.</p>`);
   const bkpRow=document.createElement("div"); bkpRow.className="btn-row";
@@ -1474,7 +2063,7 @@ function openSettings(){
   const rstBtn=document.createElement("button"); rstBtn.className="btn danger"; rstBtn.textContent="Reset all data";
   rstBtn.onclick=()=>{ if(!confirm("Delete ALL data?")) return; if(!confirm("Really reset? No undo.")) return; localStorage.removeItem(STORAGE_KEY); state=loadState(); closeModal(); renderToday(); };
   b.appendChild(rstBtn);
-  b.insertAdjacentHTML("beforeend",`<p style="font-size:11px;color:var(--t3);margin-top:16px">Logs: ${state.logs.length} · Surfs: ${state.surfJournal.length} · v2</p>`);
+  b.insertAdjacentHTML("beforeend",`<p style="font-size:11px;color:var(--t3);margin-top:16px">Logs: ${state.logs.length} · Surfs: ${state.surfJournal.length} · v3</p>`);
   openModal();
 }
 
@@ -1487,15 +2076,15 @@ function exportData(){
 
 function importData(){
   const input=document.createElement("input"); input.type="file"; input.accept="application/json,.json";
-  input.onchange=e=>{ const file=e.target.files[0]; if(!file) return; const r=new FileReader(); r.onload=ev=>{ try{ const imported=JSON.parse(ev.target.result); if(!imported.version) throw new Error("Invalid backup file"); if(!confirm("Replace all data?")) return; state=Object.assign({},defaultState,imported); saveState(); closeModal(); renderToday(); alert("Imported."); } catch(err){ alert("Failed: "+err.message); } }; r.readAsText(file); };
+  input.onchange=e=>{ const file=e.target.files[0]; if(!file) return; const r=new FileReader(); r.onload=ev=>{ try{ const imported=JSON.parse(ev.target.result); if(!imported.version) throw new Error("Invalid backup file"); if(!confirm("Replace all data?")) return; localStorage.setItem(STORAGE_KEY,JSON.stringify(imported)); state=loadState(); saveState(); closeModal(); renderToday(); alert("Imported."); } catch(err){ alert("Failed: "+err.message); } }; r.readAsText(file); };
   input.click();
 }
 
 /* ============================================================
    MODAL
    ============================================================ */
-function openModal(){ document.getElementById("modal").classList.add("open"); }
-function closeModal(){ document.getElementById("modal").classList.remove("open"); }
+function openModal(){ document.getElementById("modal").classList.add("open"); document.body.style.overflow="hidden"; }
+function closeModal(){ document.getElementById("modal").classList.remove("open"); document.body.style.overflow=""; }
 document.getElementById("modal").addEventListener("click",e=>{ if(e.target.id==="modal") closeModal(); });
 
 /* ============================================================
@@ -1509,6 +2098,7 @@ if("serviceWorker" in navigator){
    INIT
    ============================================================ */
 render("today");
+if(state.activeSession) keepAwake(true);
 </script>
 </body>
 </html>
