@@ -1,6 +1,6 @@
 /* Treino — offline cache
    Bump CACHE when index.html changes so phones pick up the new version. */
-const CACHE = 'treino-v8';
+const CACHE = 'treino-v9';
 
 /* Cached one by one, not with addAll: a single missing file must not
    abort the whole install and leave the worker unactivated. */

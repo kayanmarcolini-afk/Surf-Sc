@@ -49,7 +49,7 @@ ssh root@srv1926132.hstgr.cloud 'cd /docker/treino && docker compose restart tre
 
 **Bump `const CACHE` in `sw.js` on every deploy that changes `index.html`.**
 Without it, installed phones keep serving the cached old version. Currently
-`treino-v8`.
+`treino-v9`.
 
 ## Data — all in localStorage, nothing server-side
 
