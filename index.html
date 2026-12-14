@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<title>Treino — Push/Pull/Lower + OPC</title>
+
+<!-- PWA -->
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#131313">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Treino">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:    #131313;
+  --s1:    #1A1A1A;
+  --s2:    #202020;
+  --line:  #252525;
+  --line2: #2E2E2E;
+  --t1:    #F0F0F0;
+  --t2:    #777;
+  --t3:    #444;
+
+  --ca:    #E07B54;
+  --cb:    #5B9BD5;
+  --cc:    #4DB87A;
+  --cd:    #B069C9;
+
+  --ca-bg: rgba(224,123,84,0.10);
+  --cb-bg: rgba(91,155,213,0.10);
+  --cc-bg: rgba(77,184,122,0.10);
+  --cd-bg: rgba(176,105,201,0.10);
+}
+
+html, body {
+  background: #131313 !important;
+  color: #F0F0F0;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+body {
+  max-width: 680px; margin: 0 auto;
+  padding-top:    calc(28px + env(safe-area-inset-top, 0px));
+  padding-left:   calc(18px + env(safe-area-inset-left, 0px));
+  padding-right:  calc(18px + env(safe-area-inset-right, 0px));
+  padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  min-height: 100vh;
+}
+
+.hero { margin-bottom: 32px; }
+.hero-label {
+  font-family: 'DM Mono', monospace; font-size: 10px; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--t3); margin-bottom: 10px;
+}
+.hero h1 {
+  font-size: clamp(28px, 6vw, 40px); font-weight: 700;
+  letter-spacing: -0.03em; line-height: 1.1; color: var(--t1);
+}
+.hero h1 span { color: var(--t3); }
+.hero-sub { font-size: 13px; color: var(--t2); margin-top: 10px; line-height: 1.65; }
+.hero-pills { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 14px; }
+.pill {
+  padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 500;
+  border: 1px solid var(--line2); color: var(--t3);
+  font-family: 'DM Mono', monospace; letter-spacing: 0.04em;
+}
+
+.tabs {
+  display: flex; overflow-x: auto; -webkit-overflow-scrolling: touch;
+  scrollbar-width: none; border-bottom: 1px solid var(--line);
+  margin-bottom: 28px;
+}
+.tabs::-webkit-scrollbar { display: none; }
+.tab {
+  flex-shrink: 0; padding: 11px 18px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+  border: none; border-bottom: 2px solid transparent;
+  background: transparent; color: var(--t3);
+  font-family: 'DM Sans', sans-serif;
+  transition: color 0.15s, border-color 0.15s;
+  margin-bottom: -1px;
+}
+.tab:hover { color: var(--t2); }
+.tab.active-a { color: var(--ca); border-bottom-color: var(--ca); }
+.tab.active-b { color: var(--cb); border-bottom-color: var(--cb); }
+.tab.active-c { color: var(--cc); border-bottom-color: var(--cc); }
+.tab.active-d { color: var(--cd); border-bottom-color: var(--cd); }
+.tab.active-info { color: var(--t1); border-bottom-color: var(--t2); }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.session-header { padding: 4px 0 20px; margin-bottom: 28px; border-bottom: 1px solid var(--line); }
+.session-tag {
+  font-family: 'DM Mono', monospace; font-size: 10px; font-weight: 500;
+  letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 8px;
+}
+.session-tag.a { color: var(--ca); }
+.session-tag.b { color: var(--cb); }
+.session-tag.c { color: var(--cc); }
+.session-tag.d { color: var(--cd); }
+.session-title { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; color: var(--t1); margin-bottom: 4px; }
+.session-meta { font-size: 12px; color: var(--t2); }
+.session-intent { font-size: 13px; color: var(--t2); margin-top: 10px; line-height: 1.65; }
+
+.block { margin-bottom: 36px; }
+.block-title {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--t3);
+  margin-bottom: 4px; padding: 6px 10px;
+  font-family: 'DM Mono', monospace;
+  border-radius: 4px;
+}
+.panel-a .block-title { background: var(--ca-bg); color: var(--ca); }
+.panel-b .block-title { background: var(--cb-bg); color: var(--cb); }
+.panel-c .block-title { background: var(--cc-bg); color: var(--cc); }
+.panel-d .block-title { background: var(--cd-bg); color: var(--cd); }
+
+.ex-table { width: 100%; border-collapse: collapse; }
+.ex-row { border-bottom: 1px solid var(--line); }
+.ex-row:last-child { border-bottom: none; }
+.ex-row td { padding: 15px 0; vertical-align: top; }
+
+.ex-num { width: 36px; padding-right: 14px; padding-top: 2px; vertical-align: top; }
+.ex-num-badge {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 22px; height: 22px; border-radius: 5px;
+  font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500;
+  flex-shrink: 0; margin-top: 1px;
+}
+.panel-a .ex-num-badge { background: var(--ca-bg); color: var(--ca); }
+.panel-b .ex-num-badge { background: var(--cb-bg); color: var(--cb); }
+.panel-c .ex-num-badge { background: var(--cc-bg); color: var(--cc); }
+.panel-d .ex-num-badge { background: var(--cd-bg); color: var(--cd); }
+
+.ex-main { width: 100%; }
+.ex-name { font-size: 15px; font-weight: 600; color: var(--t1); line-height: 1.3; }
+.ex-detail { font-size: 12px; color: var(--t2); margin-top: 5px; line-height: 1.5; font-family: 'DM Mono', monospace; }
+
+.ex-cue {
+  font-size: 13px; color: var(--t2); margin-top: 10px;
+  padding: 10px 14px; background: var(--s2);
+  border-left: 2px solid var(--line2);
+  line-height: 1.65; display: none; border-radius: 0 4px 4px 0;
+}
+.ex-cue.open { display: block; }
+
+.cue-toggle {
+  font-size: 11px; color: var(--t3); background: none; border: none;
+  cursor: pointer; font-family: 'DM Mono', monospace; letter-spacing: 0.05em;
+  margin-top: 8px; padding: 0; display: inline-block;
+}
+.cue-toggle:hover { color: var(--t2); }
+
+.yt-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 11px; font-weight: 500; color: var(--t3);
+  text-decoration: none; margin-top: 6px; margin-left: 10px;
+  font-family: 'DM Mono', monospace; letter-spacing: 0.04em;
+}
+.yt-link:hover { color: var(--t2); }
+.yt-link svg { opacity: 0.45; flex-shrink: 0; }
+.yt-link:hover svg { opacity: 0.8; }
+
+.ex-sets {
+  text-align: right; white-space: nowrap; padding-left: 16px;
+  font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 600;
+  color: var(--t1); padding-top: 2px; min-width: 76px;
+}
+
+.note {
+  background: var(--s1); border: 1px solid var(--line2);
+  border-left: 3px solid var(--line2);
+  padding: 12px 16px; margin-bottom: 18px;
+  font-size: 13px; color: var(--t2); line-height: 1.65; border-radius: 0 6px 6px 0;
+}
+.note strong { color: var(--t1); font-weight: 600; }
+.note.warn { border-left-color: #A04030; }
+.note.warn strong { color: #D07060; }
+.note.good { border-left-color: #2A7A4A; }
+.note.good strong { color: #4DB87A; }
+
+.info-section { margin-bottom: 36px; }
+.info-section h2 { font-size: 17px; font-weight: 700; letter-spacing: -0.01em; margin-bottom: 16px; color: var(--t1); }
+
+.freq-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 18px; }
+.freq-cell {
+  background: var(--s1); border: 1px solid var(--line);
+  border-radius: 8px; padding: 16px 8px 14px; text-align: center;
+}
+.freq-n {
+  font-size: 26px; font-weight: 800; letter-spacing: -0.03em;
+  font-family: 'DM Mono', monospace; line-height: 1;
+}
+.freq-n.a { color: var(--ca); }
+.freq-n.b { color: var(--cb); }
+.freq-n.c { color: var(--cc); }
+.freq-n.d { color: var(--cd); }
+.freq-name { font-size: 13px; font-weight: 600; color: var(--t1); margin-top: 8px; }
+.freq-sub {
+  font-size: 9px; color: var(--t3); margin-top: 3px;
+  font-family: 'DM Mono', monospace; letter-spacing: 0.06em; text-transform: uppercase;
+}
+.rule-head {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--t3);
+  font-family: 'DM Mono', monospace; margin: 26px 0 4px;
+}
+
+.rule-row { display: flex; gap: 12px; padding: 13px 0; border-bottom: 1px solid var(--line); align-items: flex-start; font-size: 13px; }
+.rule-row:last-child { border-bottom: none; }
+.rule-icon { font-size: 15px; width: 24px; flex-shrink: 0; }
+.rule-text { color: var(--t2); line-height: 1.55; }
+.rule-text strong { color: var(--t1); }
+
+.muscle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.muscle-card { background: var(--s1); border: 1px solid var(--line); border-radius: 8px; padding: 14px; }
+.muscle-card .day-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; font-family: 'DM Mono', monospace; }
+.muscle-card .day-tag.a { color: var(--ca); }
+.muscle-card .day-tag.b { color: var(--cb); }
+.muscle-card .day-tag.c { color: var(--cc); }
+.muscle-card .day-tag.d { color: var(--cd); }
+.muscle-card .muscles { font-size: 13px; color: var(--t2); line-height: 1.8; }
+
+.opc-card { background: var(--s1); border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 8px; }
+.opc-card-name { font-size: 14px; font-weight: 600; color: var(--t1); }
+.opc-card-detail { font-size: 12px; color: var(--t2); margin-top: 3px; font-family: 'DM Mono', monospace; }
+.opc-tag {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 18px; height: 18px; border-radius: 4px; font-size: 10px; font-weight: 700;
+  margin-right: 8px; flex-shrink: 0; font-family: 'DM Mono', monospace;
+}
+.opc-tag.A { background: rgba(77,184,122,0.15); color: #4DB87A; }
+.opc-tag.B { background: rgba(91,155,213,0.15); color: #5B9BD5; }
+.opc-tag.C { background: rgba(224,123,84,0.15); color: #E07B54; }
+.opc-tag.D { background: rgba(196,154,60,0.15); color: #C49A3C; }
+.opc-tag.M { background: rgba(176,105,201,0.15); color: #B069C9; }
+
+@media (max-width: 480px) {
+  body {
+    padding-top:    calc(20px + env(safe-area-inset-top, 0px));
+    padding-left:   calc(14px + env(safe-area-inset-left, 0px));
+    padding-right:  calc(14px + env(safe-area-inset-right, 0px));
+    padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px));
+  }
+  .freq-grid { grid-template-columns: repeat(2, 1fr); }
+  .session-title { font-size: 19px; }
+  .ex-sets { min-width: 64px; }
+  .tab { padding: 10px 14px; font-size: 12px; }
+}
+
+.log-day-btn {
+  display: block; width: 100%; margin-top: 16px;
+  padding: 13px 16px; border-radius: 6px;
+  background: transparent; border: 1px solid var(--line2);
+  color: var(--t2); font-size: 13px; font-weight: 600;
+  font-family: 'DM Sans', sans-serif; cursor: pointer;
+  text-align: center; letter-spacing: 0.01em;
+  transition: all 0.15s;
+}
+.log-day-btn:hover { border-color: var(--t3); color: var(--t1); }
+.log-day-btn.logged { border-color: #30D158; color: #30D158; background: rgba(48,209,88,0.06); }
+
+.hist-summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 28px; }
+.hist-stat { background: var(--s1); border: 1px solid var(--line); border-radius: 8px; padding: 14px 10px; text-align: center; }
+.hist-stat-val { font-size: 24px; font-weight: 800; letter-spacing: -0.03em; color: var(--t1); font-family: 'DM Mono', monospace; }
+.hist-stat-label { font-size: 9px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; color: var(--t3); margin-top: 5px; font-family: 'DM Mono', monospace; }
+
+.hist-empty { text-align: center; padding: 56px 0; color: var(--t3); }
+.hist-empty-icon { font-size: 28px; margin-bottom: 12px; opacity: 0.25; }
+.hist-empty-text { font-size: 14px; }
+.hist-empty-sub  { font-size: 12px; margin-top: 5px; font-family: 'DM Mono', monospace; }
+
+.hist-week-label {
+  font-size: 9px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--t3);
+  font-family: 'DM Mono', monospace;
+  padding: 20px 0 8px; border-bottom: 1px solid var(--line); margin-bottom: 8px;
+}
+.hist-week-label:first-child { padding-top: 0; }
+
+.hist-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.hist-row:last-of-type { border-bottom: none; }
+.hist-row-left  { display: flex; align-items: center; gap: 12px; }
+.hist-row-dot   { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.hist-row-day   { font-size: 14px; font-weight: 600; color: var(--t1); }
+.hist-row-date  { font-size: 11px; color: var(--t3); font-family: 'DM Mono', monospace; margin-top: 2px; }
+.hist-row-del   { background: none; border: none; color: var(--t3); font-size: 16px; cursor: pointer; padding: 4px 6px; line-height: 1; transition: color 0.1s; }
+.hist-row-del:hover { color: #FF453A; }
+
+@media (max-width: 480px) { .hist-summary { grid-template-columns: repeat(3, 1fr); } }
+
+.opc-search {
+  width: 100%; padding: 12px 14px; margin-bottom: 18px;
+  background: var(--s1); border: 1px solid var(--line2);
+  border-radius: 8px; color: var(--t1);
+  font-family: 'DM Sans', sans-serif; font-size: 15px;
+  -webkit-appearance: none;
+}
+.opc-search::placeholder { color: var(--t3); }
+.opc-search:focus { outline: none; border-color: var(--cd); }
+
+.opc-cat {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--cd);
+  font-family: 'DM Mono', monospace;
+  background: var(--cd-bg); padding: 6px 10px;
+  border-radius: 4px; margin: 24px 0 4px;
+}
+.opc-cat:first-child { margin-top: 0; }
+
+.opc-row {
+  display: flex; align-items: baseline; gap: 12px;
+  padding: 13px 2px; border-bottom: 1px solid var(--line);
+}
+.opc-row:last-child { border-bottom: none; }
+.opc-row-main { flex: 1; min-width: 0; }
+.opc-row-name { font-size: 14px; font-weight: 600; color: var(--t1); line-height: 1.35; }
+.opc-row-presc { font-size: 12px; color: var(--t2); margin-top: 3px; font-family: 'DM Mono', monospace; }
+.opc-row-count { font-size: 11px; color: var(--t3); font-family: 'DM Mono', monospace; white-space: nowrap; flex-shrink: 0; }
+.opc-filters { display: flex; gap: 6px; margin: -8px 0 18px; }
+.opc-f {
+  padding: 6px 12px; border-radius: 100px; cursor: pointer;
+  background: transparent; border: 1px solid var(--line2);
+  color: var(--t3); font-size: 11px; font-weight: 600;
+  font-family: 'DM Mono', monospace; letter-spacing: 0.04em;
+}
+.opc-f.active { border-color: var(--cd); color: var(--cd); background: var(--cd-bg); }
+.opc-dot {
+  display: inline-block; width: 5px; height: 5px; border-radius: 50%;
+  background: var(--cd); margin-left: 7px; vertical-align: middle;
+}
+.opc-row.cur .opc-row-name { color: var(--t1); }
+.opc-row:not(.cur) .opc-row-name { color: var(--t2); }
+
+.opc-empty { padding: 40px 0; text-align: center; color: var(--t3); font-size: 14px; }
+
+
+/* ── Load logging ─────────────────────────────── */
+.lg { margin-top: 10px; }
+.lg-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.lg-toggle {
+  background: transparent; border: 1px solid var(--line2);
+  color: var(--t2); font-size: 11px; font-weight: 600;
+  font-family: 'DM Mono', monospace; letter-spacing: 0.05em;
+  padding: 7px 12px; border-radius: 6px; cursor: pointer;
+  min-height: 34px; transition: all 0.15s;
+}
+.lg-toggle:hover { border-color: var(--t3); color: var(--t1); }
+.lg-toggle.has { border-color: #30D158; color: #30D158; background: rgba(48,209,88,0.06); }
+.lg-last {
+  font-size: 11px; color: var(--t3);
+  font-family: 'DM Mono', monospace; letter-spacing: 0.02em;
+}
+.lg-body { display: none; margin-top: 12px; }
+.lg-body.open { display: block; }
+
+.lg-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.lg-n {
+  width: 20px; flex-shrink: 0; text-align: center;
+  font-size: 11px; color: var(--t3); font-family: 'DM Mono', monospace;
+}
+.lg-in {
+  width: 100%; min-width: 0; background: var(--s2);
+  border: 1px solid var(--line2); border-radius: 6px;
+  color: var(--t1); font-family: 'DM Mono', monospace;
+  font-size: 16px; font-weight: 600; text-align: center;
+  padding: 10px 4px; min-height: 44px; -webkit-appearance: none;
+}
+.lg-in:focus { outline: none; border-color: var(--t2); background: var(--s3); }
+.lg-in::placeholder { color: var(--t3); font-weight: 400; }
+.lg-in::-webkit-outer-spin-button, .lg-in::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.lg-x { font-size: 12px; color: var(--t3); flex-shrink: 0; }
+.lg-unit { font-size: 10px; color: var(--t3); font-family: 'DM Mono', monospace; flex-shrink: 0; width: 22px; }
+.lg-del {
+  background: none; border: none; color: var(--t3);
+  font-size: 18px; cursor: pointer; padding: 4px 6px;
+  flex-shrink: 0; line-height: 1; min-height: 34px;
+}
+.lg-del:hover { color: #FF453A; }
+.lg-actions { display: flex; gap: 8px; margin-top: 4px; flex-wrap: wrap; }
+.lg-act {
+  background: transparent; border: 1px solid var(--line);
+  color: var(--t3); font-size: 11px; font-weight: 600;
+  font-family: 'DM Mono', monospace; padding: 8px 12px;
+  border-radius: 6px; cursor: pointer; min-height: 36px;
+}
+.lg-act:hover { border-color: var(--line2); color: var(--t2); }
+.lg-hint { font-size: 11px; color: var(--t3); margin-top: 8px; font-style: italic; }
+
+
+/* ── Block engine ─────────────────────────────── */
+.blk {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+  background: var(--s1); border: 1px solid var(--line2);
+  border-radius: 8px; padding: 12px 14px; margin-bottom: 20px;
+}
+.blk-l { font-size: 12px; font-family: 'DM Mono', monospace; color: var(--t2); }
+.blk-l b { color: var(--t1); font-weight: 700; }
+.blk-bar { height: 3px; background: var(--line); border-radius: 2px; width: 100%; margin-top: 8px; overflow: hidden; }
+.blk-fill { height: 100%; background: var(--t2); border-radius: 2px; }
+.blk.done { border-color: var(--cd); background: var(--cd-bg); }
+.blk.done .blk-l b { color: var(--cd); }
+.blk-act {
+  background: transparent; border: 1px solid var(--line2);
+  color: var(--t2); font-size: 11px; font-weight: 600;
+  font-family: 'DM Mono', monospace; padding: 7px 12px;
+  border-radius: 6px; cursor: pointer; min-height: 34px;
+}
+.blk-act:hover { border-color: var(--t3); color: var(--t1); }
+
+.tg { font-size: 12px; font-family: 'DM Mono', monospace; margin-top: 2px; }
+.tg b { font-size: 13px; font-weight: 700; }
+.tg.up   b { color: #30D158; }
+.tg.reps b { color: var(--t1); }
+.tg.hold b { color: var(--t1); }
+.tg-why { color: var(--t3); }
+.tg.stall { color: #C9A227; }
+.tg.stall b { color: #C9A227; }
+
+.backup { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--line); }
+.backup-title {
+  font-size: 10px; font-weight: 700; letter-spacing: 0.12em;
+  text-transform: uppercase; color: var(--t3);
+  font-family: 'DM Mono', monospace; margin-bottom: 10px;
+}
+.backup-text { font-size: 13px; color: var(--t2); line-height: 1.6; margin-bottom: 14px; }
+.backup-row { display: flex; gap: 8px; }
+.backup-btn {
+  flex: 1; padding: 12px 14px; border-radius: 6px;
+  background: transparent; border: 1px solid var(--line2);
+  color: var(--t2); font-size: 13px; font-weight: 600;
+  font-family: 'DM Sans', sans-serif; cursor: pointer;
+  transition: all 0.15s;
+}
+.backup-btn:hover { border-color: var(--t3); color: var(--t1); }
+.backup-btn:active { background: var(--s2); }
+
+.toast {
+  position: fixed; left: 50%; transform: translateX(-50%) translateY(20px);
+  bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  background: var(--s2); border: 1px solid var(--line2);
+  color: var(--t1); font-size: 13px; font-weight: 500;
+  padding: 12px 20px; border-radius: 8px;
+  opacity: 0; pointer-events: none; z-index: 999;
+  transition: opacity 0.2s, transform 0.2s;
+  max-width: calc(100vw - 40px); text-align: center;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  html { scroll-behavior: auto !important; }
+}
+
+:focus-visible { outline: 2px solid var(--t2); outline-offset: 2px; }
+</style>
+</head>
+<body style="background:#131313 !important; color:#F0F0F0 !important; min-height:100vh;">
+
+<div class="hero">
+  <div class="hero-label">Kayan · Fase 3 — academia complementa a OPC</div>
+  <h1>Push / Pull<br><span>/ Lower</span></h1>
+  <p class="hero-sub">3x academia + 2x OPC. O Kerry dá força de corpo inteiro e prehab; a academia cobre o que 2x não alcança — volume de remada, massa e condicionamento.</p>
+  <div class="hero-pills">
+    <span class="pill">5x / semana total</span>
+    <span class="pill">1 hora por sessão</span>
+    <span class="pill">Máximo 5 estações</span>
+    <span class="pill">Ski Erg todo dia</span>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active-a" onclick="showPanel('a')">Push</button>
+  <button class="tab" onclick="showPanel('b')">Pull</button>
+  <button class="tab" onclick="showPanel('c')">Lower</button>
+  <button class="tab" onclick="showPanel('d')">OPC</button>
+  <button class="tab" onclick="showPanel('info')">Overview</button>
+  <button class="tab" onclick="showPanel('history')">Histórico</button>
+</div>
+
+<div class="panel active panel-a" id="panel-a">
+  <div class="session-header a">
+    <div class="session-tag a">Academia &middot; 1x por semana</div>
+    <div class="session-title">Push</div>
+    <div class="session-meta">Peito · Ombros · Tríceps · 49 min · 5 estações</div>
+    <div class="session-intent">Volume de empurrada que a OPC não dá. Horizontal &rarr; inclinado &rarr; vertical: peitoral forte primeiro, ombro quando a carga já é menor. Isso protege o ombro.</div>
+  </div>
+
+  <div class="note good"><strong>Regra das estações.</strong> Cada bloco acontece numa estação só. A supersérie dentro do bloco usa o mesmo aparelho &mdash; você não atravessa a academia no meio da série nem perde o equipamento.</div>
+
+  <div class="block">
+    <div class="block-title">Aquecimento — 5 min</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">1</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Ski Erg leve</div>
+          <div class="ex-detail">3 min · ritmo de conversa</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Aquece e já é o movimento do dia. Se não tiver Ski Erg, remo (rower) serve igual.</div>
+        </td>
+        <td class="ex-sets">3 min</td>
+      </tr>
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">2</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Band Pull-Aparts</div>
+          <div class="ex-detail">2 x 15 · banda leve</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Braços retos, polegares giram para fora ao puxar. Ativa deltóide posterior e rotadores antes de qualquer carga.</div>
+        </td>
+        <td class="ex-sets">2 x 15</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco A — banco plano + halteres</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">3</div></td>
+        <td class="ex-main">
+          <div class="ex-name">DB Bench Press</div>
+          <div class="ex-detail">4 x 8-10 · descanso 90 seg</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Escápulas retraídas e deprimidas a série toda. Desce controlado 2 seg até os halteres na linha do peito. Não bate os halteres no topo — mantém tensão.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=dumbbell+bench+press+proper+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">4 x 8-10</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco B — mesmo banco, inclinado</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">4</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Incline DB Press</div>
+          <div class="ex-detail">3 x 10 · banco a 30°</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">30° apenas. Mais alto que isso vira desenvolvimento e sobrecarrega o deltóide anterior. Mesmo setup de escápula do bloco A.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=incline+dumbbell+press+30+degrees" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 10</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco C — halteres</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">5</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Standing Single Arm DB Shoulder Press</div>
+          <div class="ex-detail">3 x 8 cada · em pé</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. Um halter só: o core trabalha para impedir a inclinação lateral. Costela para baixo, glúteo apertado, não hiperestende a lombar.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=standing+single+arm+dumbbell+shoulder+press" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 8 cada</td>
+      </tr>
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">6</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Lateral Raises</div>
+          <div class="ex-detail">3 x 15 · mesmo halter, mesmo lugar</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Leve inclinação para frente, lidera com o cotovelo. Meio segundo no topo, desce controlado. Carga leve — aqui é volume, não força.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=lateral+raise+proper+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 15</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco D — uma estação de cabo</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">7</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Cable Fly</div>
+          <div class="ex-detail">3 x 12 · cabo na altura do peito</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Cotovelos levemente flexionados e fixos. O movimento é de ombro, não de braço. Aperta meio segundo quando as mãos se encontram.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=cable+chest+fly+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 12</td>
+      </tr>
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">8</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Triceps Pushdown</div>
+          <div class="ex-detail">3 x 12 · mesmo cabo, troca a pega</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Cotovelos colados no corpo. Abre a corda na parte baixa para extensão completa. Sobe controlado — não deixa o peso puxar.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=rope+tricep+pushdown+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 12</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco E — chão</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">9</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Plank Serratus Pikes</div>
+          <div class="ex-detail">3 x 8 · prancha alta</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. Da prancha alta, empurra o chão e eleva o quadril sem dobrar os joelhos. Trabalha o serrátil — o músculo que estabiliza a escápula na remada.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=plank+serratus+pike+exercise" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 8</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Condicionamento — 6 min</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">10</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Ski Erg</div>
+          <div class="ex-detail">6 x 30 seg forte / 30 seg leve</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Imita passar uma série: explode, recupera, explode de novo. Forte significa que você não consegue conversar. Sem Ski Erg, usa o remo.</div>
+        </td>
+        <td class="ex-sets">6 x 30/30</td>
+      </tr>
+    </table>
+  </div>
+
+</div>
+
+<div class="panel panel-b" id="panel-b">
+  <div class="session-header b">
+    <div class="session-tag b">Academia &middot; 1x por semana</div>
+    <div class="session-title">Pull</div>
+    <div class="session-meta">Dorsal · Trapézio · Bíceps · 52 min · 5 estações</div>
+    <div class="session-intent">O dia que mais muda o seu surf. 16 séries de puxada — com as 6 do Kerry, 22 na semana. É volume de construir, não de manter. Dorsal e trapézio são o que te mantém remando.</div>
+  </div>
+
+  <div class="note good"><strong>Regra das estações.</strong> Cada bloco acontece numa estação só. A supersérie dentro do bloco usa o mesmo aparelho &mdash; você não atravessa a academia no meio da série nem perde o equipamento.</div>
+
+  <div class="block">
+    <div class="block-title">Aquecimento — 5 min</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">1</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Ski Erg leve</div>
+          <div class="ex-detail">3 min · ritmo de conversa</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Aquece ombro e dorsal no padrão exato do dia.</div>
+        </td>
+        <td class="ex-sets">3 min</td>
+      </tr>
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">2</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Band Pull-Aparts</div>
+          <div class="ex-detail">2 x 15 · banda leve</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Braços retos, aperta as costas no final. Prepara o deltóide posterior antes das puxadas pesadas.</div>
+        </td>
+        <td class="ex-sets">2 x 15</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco A — barra fixa</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">3</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Pull-Ups</div>
+          <div class="ex-detail">4 x 6-8 · descanso 90 seg · ou assistido</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. Pegada aberta, pronada. Puxa levando o peito à barra, não o queixo. Se não fecha 6 reps limpas, usa a máquina assistida ou elástico.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=pull+up+proper+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">4 x 6-8</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco B — uma estação de cabo</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">4</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Lat Pulldown</div>
+          <div class="ex-detail">3 x 10 · pegada aberta</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. Peito aberto, leve inclinação para trás. Puxa com o cotovelo descendo para o bolso, não com a mão.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=lat+pulldown+proper+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 10</td>
+      </tr>
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">5</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Face Pulls</div>
+          <div class="ex-detail">3 x 15 · mesmo cabo, só sobe a altura</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. Cabo na altura do rosto. Puxa a corda separando as mãos, cotovelos altos. Leve — é saúde de ombro, não força.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=face+pull+proper+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 15</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco C — remada sentada</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">6</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Single Seated Row</div>
+          <div class="ex-detail">3 x 12 cada · unilateral</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. Um braço por vez, pausa de 1 seg atrás. O lado mais fraco aparece aqui — e com seu histórico de ombro isso importa. Não roda o tronco para ajudar.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=single+arm+seated+cable+row" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 12 cada</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco D — banco + halteres</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">7</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Bench Pullovers</div>
+          <div class="ex-detail">3 x 12 · halter único</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. Deitado no banco, halter sobre o peito. Desce atrás da cabeça com braços quase retos. Alonga o dorsal sob carga — exatamente o que a remada precisa.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=dumbbell+pullover+proper+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 12</td>
+      </tr>
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">8</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Hammer Curl</div>
+          <div class="ex-detail">3 x 12 · mesmo banco, mesmos halteres</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Pegada neutra, polegar para cima. Cotovelos fixos ao lado do corpo. Não balança o tronco — se precisa balançar, o peso está alto.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=hammer+curl+proper+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 12</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco E — barra fixa</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">9</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Hanging Leg Lifts</div>
+          <div class="ex-detail">3 x 10 · pendurado</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. Pendurado na barra, sobe as pernas sem balançar. Se não fecha 10, dobra os joelhos. O controle na descida é onde está o trabalho.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=hanging+leg+raise+proper+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 10</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Condicionamento — 6 min</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">10</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Ski Erg</div>
+          <div class="ex-detail">6 x 30 seg forte / 30 seg leve</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">O movimento mais parecido com remar que existe numa academia. É a parte do treino que mais te ajuda a passar a arrebentação.</div>
+        </td>
+        <td class="ex-sets">6 x 30/30</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note warn"><strong>Se atrasar e sobrar 40 min:</strong> corta o Bloco E e metade do condicionamento. Nunca corta os Blocos A e B — são eles que te fazem remar.</div>
+
+</div>
+
+<div class="panel panel-c" id="panel-c">
+  <div class="session-header c">
+    <div class="session-tag c">Academia &middot; 1x por semana</div>
+    <div class="session-title">Lower</div>
+    <div class="session-meta">Unilateral · Posterior · Glúteo · 47 min · 4 estações</div>
+    <div class="session-intent">Complementa a OPC em vez de competir com ela. O Kerry já te dá 8 séries semanais de barra pesada — aqui é unilateral e faixa alta de reps, que é como você fica em cima da prancha.</div>
+  </div>
+
+  <div class="note good"><strong>Regra das estações.</strong> Cada bloco acontece numa estação só. A supersérie dentro do bloco usa o mesmo aparelho &mdash; você não atravessa a academia no meio da série nem perde o equipamento.</div>
+
+  <div class="block">
+    <div class="block-title">Aquecimento — 5 min</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">1</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Bike leve</div>
+          <div class="ex-detail">3 min · ritmo de conversa</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Sobe a temperatura do quadril e do joelho sem gastar nada.</div>
+        </td>
+        <td class="ex-sets">3 min</td>
+      </tr>
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">2</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Mini Band Squat Iso</div>
+          <div class="ex-detail">2 x 20 seg · banda acima do joelho</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. Meio agachamento, empurra os joelhos contra a banda e sustenta. Liga o glúteo médio antes de carregar.</div>
+        </td>
+        <td class="ex-sets">2 x 20s</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco A — banco + halteres</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">3</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Bulgarians</div>
+          <div class="ex-detail">4 x 10 cada · descanso 90 seg</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. O mais importante do dia. Pé de trás no banco, tronco levemente à frente. Desce controlado, joelho da frente acompanha o pé. Carrega a mesma musculatura do agachamento com uma fração do peso na coluna.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=bulgarian+split+squat+proper+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">4 x 10 cada</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco B — mesmo canto, mesmos halteres</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">4</div></td>
+        <td class="ex-main">
+          <div class="ex-name">KB/DB RDL</div>
+          <div class="ex-detail">3 x 10 · joelhos levemente flexionados</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. O movimento é de quadril para trás, não de coluna para baixo. Desce até sentir o posterior alongar — não precisa chegar ao chão.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=dumbbell+romanian+deadlift+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 10</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco C — máquinas</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">5</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Leg Curl</div>
+          <div class="ex-detail">3 x 12 · ou Fit Ball Ham Curls</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Substitui o Fit Ball Ham Curls do Kerry, que precisa de bola. Pausa meio segundo no topo, desce em 3 seg. A descida é onde o posterior cresce.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=seated+leg+curl+proper+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 12</td>
+      </tr>
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">6</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Calf Raises</div>
+          <div class="ex-detail">3 x 15 · ao lado</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. Amplitude completa: desce até alongar, sobe até o topo. Pausa de 1 seg embaixo. Panturrilha e tendão de Aquiles é o que absorve a aterrissagem na prancha.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=standing+calf+raise+form" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 15</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Bloco D — uma estação de cabo</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">7</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Cable Abductions</div>
+          <div class="ex-detail">3 x 15 cada · tornozeleira</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. Perna reta, abre para o lado sem inclinar o tronco. Glúteo médio é o que te segura o quadril na base de curva.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=cable+hip+abduction+standing" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 15 cada</td>
+      </tr>
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">8</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Golf Woodcutters</div>
+          <div class="ex-detail">3 x 10 cada · mesmo cabo, sobe a altura</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Exercício do Kerry. Rotaciona pelo quadril e tórax, não pelos braços. É o padrão da base de curva, carregado.</div>
+          <a class="yt-link" href="https://www.youtube.com/results?search_query=cable+woodchopper+high+to+low" target="_blank" rel="noopener">YouTube</a>
+        </td>
+        <td class="ex-sets">3 x 10 cada</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="block-title">Condicionamento — 6 min</div>
+    <table class="ex-table">
+      <tr class="ex-row">
+        <td class="ex-num"><div class="ex-num-badge">9</div></td>
+        <td class="ex-main">
+          <div class="ex-name">Ski Erg</div>
+          <div class="ex-detail">6 x 30 seg forte / 30 seg leve</div>
+          <button class="cue-toggle" onclick="toggleCue(this)">+ dica</button>
+          <div class="ex-cue">Depois do búlgaro as pernas estão cozidas — e o Ski Erg é tronco. Funciona bem justamente por isso.</div>
+        </td>
+        <td class="ex-sets">6 x 30/30</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="note warn"><strong>Prehab de quadril ficou de fora de propósito.</strong> Você já faz 12 séries semanais disso com o Kerry, no espaço certo. Isso vale <em>enquanto você estiver na OPC</em> &mdash; no dia que sair, o prehab tem que voltar para cá.</div>
+
+</div>
+
+
+<div class="panel panel-d" id="panel-d">
+  <div class="session-header d">
+    <div class="session-tag d">Kerry &middot; 2x por semana</div>
+    <div class="session-title">OPC — Kerry</div>
+    <div class="session-meta">Mobilidade · Ativação · Surf prep</div>
+    <div class="session-intent">Biblioteca completa do Kerry — 167 exercícios de 50 sessões, de setembro/2025 a novembro/2026. O ponto verde marca os que ainda estão no programa atual.</div>
+  </div>
+
+  <input type="search" id="opc-search" class="opc-search" placeholder="Procurar exercício" autocomplete="off" spellcheck="false">
+  <div class="opc-filters"><button class="opc-f active" data-f="all" type="button">todos</button><button class="opc-f" data-f="cur" type="button">programa atual</button></div>
+  <div id="opc-list"></div>
+</div>
+
+<div class="panel" id="panel-info">
+
+  <div class="info-section">
+    <h2>Estrutura da semana</h2>
+    <div class="freq-grid">
+      <div class="freq-cell"><div class="freq-n a">1x</div><div class="freq-name">Push</div><div class="freq-sub">Academia</div></div>
+      <div class="freq-cell"><div class="freq-n b">1x</div><div class="freq-name">Pull</div><div class="freq-sub">Academia</div></div>
+      <div class="freq-cell"><div class="freq-n c">1x</div><div class="freq-name">Lower</div><div class="freq-sub">Academia</div></div>
+      <div class="freq-cell"><div class="freq-n d">2x</div><div class="freq-name">OPC</div><div class="freq-sub">Kerry</div></div>
+    </div>
+    <div class="note">
+      <strong>Cinco sessões por semana, sem dias fixos.</strong> O Kerry programa por frequência, não por dia da semana — e o surf manda no resto. Encaixa conforme a semana.
+    </div>
+
+    <div class="rule-head">Como encaixar</div>
+    <div class="rule-row"><div class="rule-icon">↔</div><div class="rule-text">Push, Pull e Lower uma vez cada — <strong>a ordem não importa</strong>, nenhum repete grupo muscular do outro.</div></div>
+    <div class="rule-row"><div class="rule-icon">⊘</div><div class="rule-text">Não faças <strong>Lower no dia seguinte ao OPC</strong> se o OPC carregou muito glúteo e posterior. Pernas precisam de um dia.</div></div>
+    <div class="rule-row"><div class="rule-icon">🌊</div><div class="rule-text"><strong>Surf pesado tem prioridade.</strong> Se o fim de semana foi forte, corta uma sessão em vez de empurrar todas — Lower é a primeira a cair.</div></div>
+    <div class="rule-row"><div class="rule-icon">◻</div><div class="rule-text">Pelo menos <strong>um dia inteiro de descanso</strong>. Cinco sessões mais surf já é bastante volume.</div></div>
+    <div class="rule-row"><div class="rule-icon">↻</div><div class="rule-text">Semana falhada não se recupera. <strong>Retoma onde paraste</strong>, não acumules sessões atrasadas.</div></div>
+  </div>
+
+  <div class="info-section">
+    <h2>O que cada dia treina</h2>
+    <div class="muscle-grid">
+      <div class="muscle-card"><div class="day-tag a">Push</div><div class="muscles">Peito<br>Ombros<br>Tríceps<br>Serrátil</div></div>
+      <div class="muscle-card"><div class="day-tag b">Pull</div><div class="muscles">Dorsal<br>Trapézio<br>Bíceps<br>Core (anti-extensão)</div></div>
+      <div class="muscle-card"><div class="day-tag c">Lower</div><div class="muscles">Unilateral de perna<br>Posterior<br>Glúteo médio<br>Core (rotação)</div></div>
+      <div class="muscle-card"><div class="day-tag d">OPC</div><div class="muscles">Mobilidade quadril<br>Ativação glúteo<br>Estabilidade ombro/tornozelo<br>Core (anti-extensão/lateral)</div></div>
+    </div>
+  </div>
+
+  <div class="info-section">
+    <h2>Por que a academia é assim</h2>
+    <div class="note good"><strong>A academia complementa a OPC, não repete.</strong> O Kerry te dá força de corpo inteiro e prehab 2x por semana. A academia cobre o que 2x não alcança: volume de remada, massa muscular e condicionamento.</div>
+    <div style="margin-top:12px">
+      <div class="rule-row"><div class="rule-icon">🚣</div><div class="rule-text"><strong>Pull é o dia mais importante.</strong> Remar é 90% do tempo na água. 16 séries de puxada aqui, mais 6 na OPC, dá 22 na semana — volume de construir.</div></div>
+      <div class="rule-row"><div class="rule-icon">⏱</div><div class="rule-text"><strong>Uma hora, cinco estações.</strong> Cada bloco numa estação só, supersérie no mesmo aparelho. Tempo procurando equipamento sai do volume.</div></div>
+      <div class="rule-row"><div class="rule-icon">🫁</div><div class="rule-text"><strong>Condicionamento todo dia.</strong> A OPC tem zero. Ski Erg 30/30 imita passar a arrebentação: explode, recupera, explode.</div></div>
+      <div class="rule-row"><div class="rule-icon">⊘</div><div class="rule-text"><strong>Sem barra pesada bilateral.</strong> O Kerry já dá 8 séries semanais de agachamento e terra. Repetir custa recuperação e cobra do quadril. Lower é unilateral, 10-15 reps.</div></div>
+      <div class="rule-row"><div class="rule-icon">⊘</div><div class="rule-text"><strong>Sem pliometria.</strong> Saltos e quedas o Kerry controla com volume baixo de propósito. Dobrar é pedir lesão.</div></div>
+      <div class="rule-row"><div class="rule-icon">🦴</div><div class="rule-text"><strong>Manguito sempre no fim.</strong> Face pull e rotação externa vêm depois das puxadas, nunca antes. Manguito fatigado antes do pull-up é ombro pagando a conta.</div></div>
+      <div class="rule-row"><div class="rule-icon">⚠</div><div class="rule-text"><strong>Prehab de quadril está na OPC, não aqui.</strong> 12 séries semanais com o Kerry, no espaço certo. <strong>Se você sair da OPC, isso tem que voltar para a academia</strong> — e aí os três dias mudam.</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="panel" id="panel-history">
+  <div class="session-header" style="padding:4px 0 20px;margin-bottom:28px;border-bottom:1px solid var(--line)">
+    <div class="session-tag" style="color:var(--t3)">Log</div>
+    <div class="session-title">Histórico</div>
+    <div class="session-meta">Sessões registradas · salvo neste navegador</div>
+  </div>
+  <div id="history-content"></div>
+
+  <div class="backup">
+    <div class="backup-title">Backup</div>
+    <p class="backup-text">Sessões e cargas ficam guardadas só neste iPhone. Se limpares os dados do Safari, perde-se tudo. Guarda uma cópia de vez em quando.</p>
+    <div class="backup-row">
+      <button class="backup-btn" onclick="exportData()">Guardar cópia</button>
+      <button class="backup-btn" onclick="importData()">Restaurar cópia</button>
+    </div>
+    <input type="file" id="import-file" accept="application/json,.json" style="display:none">
+  </div>
+</div>
+
+<script>
+const SESSIONS = {
+  a: { label: 'Push',  color: 'var(--ca)' },
+  b: { label: 'Pull',  color: 'var(--cb)' },
+  c: { label: 'Lower', color: 'var(--cc)' },
+  d: { label: 'OPC',   color: 'var(--cd)' },
+};
+const STORE_KEY = 'kayan-log-v3';
+
+function loadLog() {
+  try { return JSON.parse(localStorage.getItem(STORE_KEY)) || []; }
+  catch(e) { return []; }
+}
+function saveLog(log) { localStorage.setItem(STORE_KEY, JSON.stringify(log)); }
+
+function newId() {
+  return Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+}
+
+function logDay(day) {
+  const record = { id: newId(), day, label: SESSIONS[day].label, date: new Date().toISOString() };
+  const log = loadLog();
+  log.unshift(record);
+  saveLog(log);
+  updateLogBtn(day);
+  renderHistory();
+}
+
+function updateLogBtn(day) {
+  const btn = document.getElementById('log-btn-' + day);
+  if (!btn) return;
+  const log = loadLog();
+  const today = new Date().toDateString();
+  const doneToday = log.some(r => r.day === day && new Date(r.date).toDateString() === today);
+  btn.textContent = doneToday ? 'Registrado hoje' : 'Registrar sessão';
+  btn.classList.toggle('logged', doneToday);
+}
+
+function updateAllLogBtns() { Object.keys(SESSIONS).forEach(updateLogBtn); }
+
+function injectLogButtons() {
+  Object.keys(SESSIONS).forEach(day => {
+    const header = document.querySelector('#panel-' + day + ' .session-header');
+    if (!header || document.getElementById('log-btn-' + day)) return;
+    const btn = document.createElement('button');
+    btn.id = 'log-btn-' + day;
+    btn.className = 'log-day-btn';
+    btn.onclick = () => logDay(day);
+    header.appendChild(btn);
+  });
+  updateAllLogBtns();
+}
+
+function renderHistory() {
+  const container = document.getElementById('history-content');
+  if (!container) return;
+  renderReview();
+  const log = loadLog();
+
+  if (!log.length) {
+    container.innerHTML = '<div class="hist-empty"><div class="hist-empty-icon">o</div><div class="hist-empty-text">Nenhuma sessão registrada ainda</div><div class="hist-empty-sub">Toca em Registrar sessão em qualquer dia</div></div>';
+    return;
+  }
+
+  const counts = { a:0, b:0, c:0, d:0 };
+  log.forEach(r => { if (counts[r.day] !== undefined) counts[r.day]++; });
+
+  let html = '<div class="hist-summary"><div class="hist-stat"><div class="hist-stat-val">' + log.length + '</div><div class="hist-stat-label">Total</div></div>';
+  Object.entries(counts).forEach(([d,n]) => {
+    html += '<div class="hist-stat"><div class="hist-stat-val" style="color:' + SESSIONS[d].color + '">' + n + '</div><div class="hist-stat-label">' + SESSIONS[d].label + '</div></div>';
+  });
+  html += '</div>';
+
+  const weeks = {};
+  log.forEach(r => {
+    const d = new Date(r.date);
+    const mon = new Date(d); mon.setDate(d.getDate() - ((d.getDay()+6)%7));
+    const wk = mon.toLocaleDateString('pt-BR', { day:'numeric', month:'short' });
+    if (!weeks[wk]) weeks[wk] = [];
+    weeks[wk].push(r);
+  });
+
+  Object.entries(weeks).forEach(([wk, records]) => {
+    html += '<div class="hist-week-label">Semana de ' + wk + '</div>';
+    records.forEach(r => {
+      const d = new Date(r.date);
+      const dateStr = d.toLocaleDateString('pt-BR', { weekday:'short', day:'numeric', month:'short' });
+      const timeStr = d.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+      const color = SESSIONS[r.day] ? SESSIONS[r.day].color : 'var(--t2)';
+      const safeId = String(r.id).replace(/[^A-Za-z0-9_-]/g, '');
+      html += '<div class="hist-row"><div class="hist-row-left"><div class="hist-row-dot" style="background:' + color + '"></div><div><div class="hist-row-day" style="color:' + color + '">' + r.label + '</div><div class="hist-row-date">' + dateStr + ' - ' + timeStr + '</div></div></div><button class="hist-row-del" onclick="deleteEntry(\'' + safeId + '\')" title="Excluir" aria-label="Remover sessão">&times;</button></div>';
+    });
+  });
+
+  container.innerHTML = html;
+}
+
+function deleteEntry(id) {
+  if (!confirm('Remover esta entrada?')) return;
+  // compare as strings — older entries were saved with numeric ids
+  saveLog(loadLog().filter(r => String(r.id) !== String(id)));
+  renderHistory();
+  updateAllLogBtns();
+}
+
+function showPanel(id) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  const colorMap = { a:'active-a', b:'active-b', c:'active-c', d:'active-d', info:'active-info', history:'active-info' };
+  const ids = ['a','b','c','d','info','history'];
+  document.querySelectorAll('.tab').forEach((t, i) => {
+    t.className = 'tab' + (ids[i] === id ? ' ' + (colorMap[id] || '') : '');
+  });
+  window.scrollTo({ top:0, behavior:'smooth' });
+  if (id === 'history') renderHistory();
+}
+
+function toggleCue(btn) {
+  const cue = btn.nextElementSibling;
+  const open = cue.classList.toggle('open');
+  btn.textContent = open ? '- dica' : '+ dica';
+}
+
+/* ── Toast ──────────────────────────────────────── */
+let toastTimer;
+function toast(msg) {
+  let el = document.getElementById('toast');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'toast';
+    el.className = 'toast';
+    document.body.appendChild(el);
+  }
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+/* ── Backup ─────────────────────────────────────── */
+function exportData() {
+  const log = loadLog();
+  const sets = loadSets();
+  if (!log.length && !sets.length) { toast('Nada para guardar ainda'); return; }
+  const payload = { app: 'treino-ppl', version: 2, exported: new Date().toISOString(), log, sets };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const date = new Date().toISOString().slice(0, 10);
+  const filename = 'treino-backup-' + date + '.json';
+  const file = new File([blob], filename, { type: 'application/json' });
+
+  // iOS: share sheet lets you save to Files / iCloud
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: 'Backup do treino' })
+      .then(() => toast('Cópia guardada'))
+      .catch(() => {});
+    return;
+  }
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('Cópia guardada');
+}
+
+function importData() {
+  const input = document.getElementById('import-file');
+  input.value = '';
+  input.onchange = e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        const incoming = Array.isArray(data) ? data : data.log;
+        if (!Array.isArray(incoming)) throw new Error('formato');
+
+        // Sessions: merge by id (compare as strings — legacy ids were numbers).
+        // Restoring never deletes what's already here.
+        const existing = loadLog();
+        const seen = new Set(existing.map(r => String(r.id)));
+        const merged = existing.concat(
+          incoming.filter(r => r && r.id != null && !seen.has(String(r.id))));
+        merged.sort((a, b) => new Date(b.date) - new Date(a.date));
+        saveLog(merged);
+        const added = merged.length - existing.length;
+
+        // Loads: merge by exercise + date, incoming never overwrites local
+        let addedSets = 0;
+        if (Array.isArray(data.sets)) {
+          const cur = loadSets();
+          const key = new Set(cur.map(e => e.ex + '|' + e.d));
+          data.sets.forEach(e => {
+            if (e && e.ex && e.d && Array.isArray(e.s) && !key.has(e.ex + '|' + e.d)) {
+              cur.push(e); key.add(e.ex + '|' + e.d); addedSets++;
+            }
+          });
+          if (addedSets) saveSets(cur);
+        }
+
+        renderHistory();
+        updateAllLogBtns();
+        document.querySelectorAll('.lg').forEach(n => n.remove());
+        injectLoggers();
+        const parts = [];
+        if (added) parts.push(added + ' sessões');
+        if (addedSets) parts.push(addedSets + ' cargas');
+        toast(parts.length ? parts.join(' e ') + ' restauradas' : 'Já estava tudo aqui');
+      } catch (err) {
+        toast('Ficheiro inválido');
+      }
+    };
+    reader.readAsText(file);
+  };
+  input.click();
+}
+
+/* ── Service worker ─────────────────────────────── */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(() => {});
+  });
+}
+
+/* ── OPC library — Kerry, Sep 2025 to Jan 2026, 44 sessions ── */
+const OPC = [{"n":"Worlds greatest stretch","c":"Mobilidade","x":68,"p":"3 reps each side","cur":1},{"n":"Ankle Stability 1","c":"Mobilidade","x":50,"p":"Stiletto Walks / Heel Walks / Tippy Toes / Eversion Walks / Pogos — one length of the room each","cur":1},{"n":"Eversion Walks","c":"Mobilidade","x":44,"p":"one length of the room"},{"n":"Heel Walks","c":"Mobilidade","x":44,"p":"one length of the room"},{"n":"Pogos","c":"Mobilidade","x":44,"p":"one length of the room"},{"n":"Stiletto Walks","c":"Mobilidade","x":44,"p":"one length of the room"},{"n":"Tippy Toes","c":"Mobilidade","x":44,"p":"one length of the room"},{"n":"Shoulder Stick Dislocations","c":"Mobilidade","x":43,"p":"10 each way","cur":1},{"n":"Hip Openers","c":"Mobilidade","x":42,"p":"7 each side","cur":1},{"n":"Supine Pelvic Tilts","c":"Mobilidade","x":37,"p":"10 reps","cur":1},{"n":"Hamstring Floss","c":"Mobilidade","x":33,"p":"10 each leg","cur":1},{"n":"90-90 Internal Hip Lifts","c":"Mobilidade","x":30,"p":"10 reps","cur":1},{"n":"Scap Elevation and Depression","c":"Mobilidade","x":28,"p":"10 reps"},{"n":"Db Side Tilts","c":"Core","x":17,"p":"3 X 10"},{"n":"External Stop Sign","c":"Principal","x":16,"p":"3 X 10) Use cables"},{"n":"Windscreen Wipers","c":"Core","x":16,"p":"3 X 10"},{"n":"Crabs","c":"Principal","x":15,"p":"3 X 10","cur":1},{"n":"Single Glute Ham Raises","c":"Principal","x":14,"p":"3 X 8"},{"n":"Hanging Leg Lifts","c":"Core","x":13,"p":"3 X 10","cur":1},{"n":"Fit Ball Stir the Pots","c":"Principal","x":12,"p":"3 X 8"},{"n":"HK Shoulder Flexion","c":"Mobilidade","x":12},{"n":"hold 5 times","c":"Mobilidade","x":12,"p":"5 sec hold 5 times"},{"n":"Single Leg Abductions","c":"Principal","x":12,"p":"3 X 10"},{"n":"Banded T-A-A's","c":"Principal","x":10,"p":"3 X 5) 5 reps each position"},{"n":"SLDL's","c":"Principal","x":10,"p":"3 X 8","cur":1},{"n":"Trap Bar Deadlift","c":"Principal","x":10,"p":"4 X 8","cur":1},{"n":"Barbell Back Squat","c":"Principal","x":9,"p":"4 X 8","cur":1},{"n":"Cable Abductions","c":"Principal","x":9,"p":"3 X 8","cur":1},{"n":"Cosack Lateral Lunges","c":"Principal","x":9,"p":"3 X 8"},{"n":"DB Bench Press","c":"Principal","x":9,"p":"4 X 8"},{"n":"Hk Lean Overs","c":"Principal","x":9,"p":"3 X 8"},{"n":"Tri Pod Row","c":"Principal","x":9,"p":"4 X 8"},{"n":"Turkish Sit Ups","c":"Core","x":9,"p":"3 X 8"},{"n":"Adductor Side Plank","c":"Principal","x":8,"p":"3 X 10 secs."},{"n":"Band Holds","c":"Principal","x":8,"p":"1 X 60 secs."},{"n":"Face Pulls","c":"Principal","x":8,"p":"3 X 8"},{"n":"hk woodcutters","c":"Core","x":8,"p":"3 X 8"},{"n":"Landmine Press","c":"Principal","x":8,"p":"4 X 8"},{"n":"Pull-Ups","c":"Principal","x":8,"p":"4 X 8"},{"n":"Angry Cat Happy Cat","c":"Mobilidade","x":7,"p":"8 times","cur":1},{"n":"Bird Dog Rows","c":"Principal","x":7,"p":"4 X 8, 8, 6, 6"},{"n":"Copenhagen roll and reach","c":"Principal","x":7,"p":"3 X 7"},{"n":"HK Groiner","c":"Mobilidade","x":7,"p":"5 pulses each side"},{"n":"HK Wall T-Spine Rotations","c":"Mobilidade","x":7,"p":"7 each side"},{"n":"Side lying KB reach","c":"Principal","x":7,"p":"3 X 8","cur":1},{"n":"Single Sleeper","c":"Mobilidade","x":7,"p":"5s hold 5 times each side"},{"n":"SMART FIT","c":"Prep atlética","x":7,"p":"1 X 60 secs."},{"n":"Wide Bear Rocks","c":"Mobilidade","x":7,"p":"7 Rocks - one leg at a time"},{"n":"1/4 Dead Bugs","c":"Principal","x":6,"p":"3 X 8"},{"n":"Bent Over Y-T Raise","c":"Principal","x":6,"p":"3 X 8"},{"n":"Bow and Arrow","c":"Mobilidade","x":6,"p":"7 each side","cur":1},{"n":"Depth Lateral 90 twist to box","c":"Mobilidade","x":6,"p":"2 X 4"},{"n":"External Shoulder Rotations","c":"Principal","x":6,"p":"3 X 10"},{"n":"Foam Roller Single DB Chest Press","c":"Principal","x":6,"p":"4 X 8"},{"n":"HK 3 Way Lunge","c":"Mobilidade","x":6,"p":"5 Each Side","cur":1},{"n":"Side Plank Roll and Reach","c":"Principal","x":6,"p":"4 X 10, 8, 8, 6"},{"n":"Single Leg Hurdle Hops","c":"Mobilidade","x":6,"p":"2 X 6"},{"n":"Single Leg Pendulums","c":"Mobilidade","x":6,"p":"2 X 10) use 6-8kg kettle bell"},{"n":"Skater Squats","c":"Principal","x":6,"p":"4 X 8, 8, 6, 6"},{"n":"SlDL MB DROPS","c":"Principal","x":6,"p":"3 X 7"},{"n":"Barbell Bench Press","c":"Principal","x":5,"p":"3 X 8"},{"n":"Barbell Front Squat","c":"Principal","x":5,"p":"4 X 8, 8, 6, 6"},{"n":"Barbell Rack Pulls","c":"Principal","x":5,"p":"4 X 8"},{"n":"Bosu Ball Slalom","c":"Prep atlética","x":5,"p":"2 X 6"},{"n":"Cable Bent Over Swimmers","c":"Principal","x":5,"p":"4 X 8, 8, 6, 6"},{"n":"Crab Squares","c":"Principal","x":5,"p":"3 X 8"},{"n":"Dead Bugs","c":"Core","x":5,"p":"3 X 10"},{"n":"Depth Single Leg Lateral Drop","c":"Prep atlética","x":5,"p":"2 X 3"},{"n":"Fitball Roll Outs","c":"Core","x":5,"p":"3 X 10"},{"n":"HK Db Shoulder Press","c":"Principal","x":5,"p":"4 X 8"},{"n":"HK Stick Rotations","c":"Mobilidade","x":5,"p":"10 Times each side"},{"n":"Hurdle Bounds","c":"Prep atlética","x":5,"p":"2 X 6"},{"n":"incline bench sit ups","c":"Core","x":5,"p":"3 X 8"},{"n":"Internal Shoulder Rotations","c":"Principal","x":5,"p":"3 X 10"},{"n":"kb side lunge","c":"Principal","x":5,"p":"3 X 8"},{"n":"KB/DB RDL","c":"Principal","x":5,"p":"3 X 8"},{"n":"Lat Pull Downs","c":"Principal","x":5,"p":"4 X 8, 6, 6, 4"},{"n":"Lateral Slidz","c":"Principal","x":5,"p":"3 X 8"},{"n":"LIft feet off the ground, rotate with the press","c":"Principal","x":5},{"n":"Off Set Reverse Slider Lunge","c":"Principal","x":5,"p":"4 X 8, 8, 6, 6"},{"n":"Plank Serratus Pikes","c":"Principal","x":5,"p":"3 X 8"},{"n":"Single Seated Rows","c":"Principal","x":5,"p":"4 X 8"},{"n":"SLDL Single Cable Row","c":"Principal","x":5,"p":"4 X 8"},{"n":"Tall Kneeling Landmine press","c":"Principal","x":5,"p":"4 X 8, 8, 6, 6"},{"n":"V-Sit Russian twists","c":"Core","x":5,"p":"3 X 8"},{"n":"Weighted Knees over Toes 10 each side - STANDING ON WALL","c":"Mobilidade","x":5},{"n":"3 Way Lunges","c":"Mobilidade","x":4,"p":"4 each side","cur":1},{"n":"Angry Cat Happy Cat 8 Times place foam Rolla or two yoga blocks under rib cage and isolate movement through the lower back and pelvis","c":"Mobilidade","x":4},{"n":"Body weight only 10 reps on each pause for 2- at the top of the movement and go slow on the way down 3-, then quick back up again","c":"Mobilidade","x":4,"p":"Body weight only 10 reps on each pause for 2-3secs at the top of the movement and go slow on the way down 3-5 secs, then quick back up again."},{"n":"Calf Raises","c":"Mobilidade","x":4},{"n":"Half Kneeling (HK) Position, balance Kettle Bell on front knee and push knee over toe keeping heel on the ground","c":"Mobilidade","x":4},{"n":"HK Banded Ankle Dorsiflexion","c":"Mobilidade","x":4,"p":"5 x 5sec holds","cur":1},{"n":"HK Weighted Ankle Dorsiflex","c":"Mobilidade","x":4},{"n":"Place band around ankle","c":"Mobilidade","x":4,"p":"12 Each Side"},{"n":"Seated T-Spine Rotations","c":"Mobilidade","x":4,"p":"10 each side"},{"n":"Squeezing tennis ball between heels","c":"Mobilidade","x":4},{"n":"Standing CARS 5 each side Be good if there was a hurdle and you run the instep of your foot along the top of hurdle (set hurdle height and keep increasing it)","c":"Mobilidade","x":4},{"n":"Roll Ups","c":"Mobilidade","x":3,"p":"3 X 10"},{"n":"Scap 180's","c":"Mobilidade","x":3,"p":"3 X 8"},{"n":"Single Leg Kb Around the worlds","c":"Mobilidade","x":3,"p":"2 X 10"},{"n":"Y Balance","c":"Prep atlética","x":3,"p":"1 X 60 secs."},{"n":"8 Point Supermans","c":"Principal","x":2,"p":"3 X 8","cur":1},{"n":"Back Extensions","c":"Principal","x":2,"p":"3 X 10","cur":1},{"n":"Bulgarians","c":"Principal","x":2,"p":"4 X 8, 8, 6, 6","cur":1},{"n":"BW Static Core Program 1","c":"Core","x":2,"p":"1 X 1"},{"n":"DNS Press","c":"Principal","x":2,"p":"4 X 10, 8, 8, 6","cur":1},{"n":"Hip Lock Punch","c":"Principal","x":2,"p":"3 X 7","cur":1},{"n":"Hurdle Pull Through","c":"Principal","x":2,"p":"3 X 8","cur":1},{"n":"jefferson curls","c":"Principal","x":2,"p":"3 X 5","cur":1},{"n":"Prone T's","c":"Principal","x":2,"p":"3 X 5","cur":1},{"n":"Push Ups","c":"Principal","x":2,"p":"4 X 5","cur":1},{"n":"Single Fit Ball Chest Press","c":"Prep atlética","x":2,"p":"3 X 8","cur":1},{"n":"90-90 Hip Up to Row - Floor","c":"Principal","x":1,"p":"3 x 8","cur":1},{"n":"Banded Adductor Pulses","c":"Prep atlética","x":1,"p":"3 X 8"},{"n":"BB Hip Thrust","c":"Principal","x":1,"p":"4 X 8","cur":1},{"n":"Bench Pullovers","c":"Principal","x":1,"p":"3 X 8","cur":1},{"n":"Bench Pulls","c":"Principal","x":1,"p":"4 X 8, 6, 6, 4"},{"n":"Bench Side Flexion","c":"Principal","x":1,"p":"3 X 10","cur":1},{"n":"Clams A","c":"Principal","x":1,"p":"3 X 8"},{"n":"Copenhagen Hip Ups","c":"Principal","x":1,"p":"3 x 10","cur":1},{"n":"Cossack Squat - Foot & Heel Elevated","c":"Principal","x":1,"p":"3 X 8","cur":1},{"n":"Depth Lateral to Forward Bound","c":"Prep atlética","x":1,"p":"2 X 3"},{"n":"Drop Jump","c":"Principal","x":1,"p":"3 X 4","cur":1},{"n":"Elevated Pigeon Row","c":"Principal","x":1,"p":"3 X 8","cur":1},{"n":"Fit Ball Ham Curls","c":"Principal","x":1,"p":"3 x 8","cur":1},{"n":"Fit Ball Knee Tucks","c":"Principal","x":1,"p":"3 X 10","cur":1},{"n":"fit ball russian twists","c":"Principal","x":1,"p":"3 X 5","cur":1},{"n":"Fitball hamstring curl","c":"Principal","x":1,"p":"3 X 8"},{"n":"Glute Bridge Iso","c":"Principal","x":1,"p":"3 X 20 secs.","cur":1},{"n":"Golf Woodcutters","c":"Principal","x":1,"p":"3 x 8","cur":1},{"n":"Hamstring Bridge","c":"Principal","x":1,"p":"3 X 10 secs.","cur":1},{"n":"Hip Aeroplane L2","c":"Principal","x":1,"p":"3 X 8","cur":1},{"n":"Hip Aeroplane L3","c":"Principal","x":1,"p":"2 X 8","cur":1},{"n":"Hip IR Cable Row","c":"Principal","x":1,"p":"3 X 10","cur":1},{"n":"HK Dowel Twist","c":"Principal","x":1,"p":"3 X 8","cur":1},{"n":"HK Hip Flexor Iso","c":"Principal","x":1,"p":"3 X 20 secs.","cur":1},{"n":"HK Reverse Woodcutters","c":"Core","x":1,"p":"3 X 8"},{"n":"HK Single Lat Pull Throughs","c":"Principal","x":1,"p":"3 X 8","cur":1},{"n":"HOLD FOR 4- - ARMS JUST BELOW 90 DEGREES","c":"Principal","x":1,"p":"HOLD FOR 4-5SEC - ARMS JUST BELOW 90 DEGREES"},{"n":"Internal Stop Sign","c":"Principal","x":1,"p":"3 X 10"},{"n":"Kb Goblet Squat","c":"Principal","x":1,"p":"4 X 5"},{"n":"Knee Iso Push","c":"Prep atlética","x":1,"p":"3 x 3 secs","cur":1},{"n":"Lunge Chest Press","c":"Principal","x":1,"p":"3 X 10","cur":1},{"n":"Lunge Row","c":"Principal","x":1,"p":"3 X 8","cur":1},{"n":"MB Hip Drops","c":"Principal","x":1,"p":"3 X 10","cur":1},{"n":"Mini Band Squat Iso","c":"Principal","x":1,"p":"3 X 20 secs.","cur":1},{"n":"Overcoming Shoulder External Iso's","c":"Mobilidade","x":1,"p":"2 X 10 secs."},{"n":"Overcoming Shoulder Internal Iso's","c":"Mobilidade","x":1,"p":"2 X 10 secs."},{"n":"PAUSE 4- AT BOTTOM OF MOVEMENT","c":"Principal","x":1,"p":"PAUSE 4-5 SECS AT BOTTOM OF MOVEMENT"},{"n":"prayer sit to upward dog","c":"Mobilidade","x":1,"cur":1},{"n":"Quad Firehydrants","c":"Mobilidade","x":1,"cur":1},{"n":"Quad Pelvic Shear","c":"Principal","x":1,"p":"3 X 8","cur":1},{"n":"Seated Box Jump","c":"Prep atlética","x":1,"p":"2 X 3"},{"n":"Seated DB Jumps","c":"Prep atlética","x":1,"p":"3 x 5","cur":1},{"n":"Seated Face Pull","c":"Principal","x":1,"p":"3 X 8","cur":1},{"n":"Side Plank Abductions","c":"Principal","x":1,"p":"3 X 8","cur":1},{"n":"Sit to Stand","c":"Prep atlética","x":1,"p":"3 X 8"},{"n":"Squat Cable Rows","c":"Principal","x":1,"p":"4 X 8","cur":1},{"n":"Standing High Low Woodcutters","c":"Principal","x":1,"p":"3 X 10","cur":1},{"n":"Standing Low/High Woodcutters","c":"Principal","x":1,"p":"3 X 10","cur":1},{"n":"Standing Single Arm DB Shoulder Press","c":"Principal","x":1,"p":"3 x 8","cur":1},{"n":"Supine Hip IR Pull Aparts","c":"Principal","x":1,"p":"3 X 8","cur":1},{"n":"T-Spine Extension 1","c":"Mobilidade","x":1,"cur":1},{"n":"TRX Body Saw","c":"Principal","x":1,"p":"3 x 10","cur":1},{"n":"Underbar Cross Core Static Switch","c":"Principal","x":1,"p":"4 X 5"},{"n":"weighted wall sits","c":"Principal","x":1,"p":"1 X 30 secs."},{"n":"Y-T-W's","c":"Principal","x":1,"p":"3 X 8"}];
+const OPC_ORDER = ['Mobilidade', 'Prep atlética', 'Principal', 'Core'];
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, c =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+let opcFilter = 'all';
+function renderOPC(query) {
+  const el = document.getElementById('opc-list');
+  if (!el) return;
+  const q = (query || '').trim().toLowerCase();
+  let hits = opcFilter === 'cur' ? OPC.filter(e => e.cur) : OPC;
+  if (q) hits = hits.filter(e => e.n.toLowerCase().includes(q));
+
+  if (!hits.length) {
+    el.innerHTML = '<div class="opc-empty">Nenhum exercício com esse nome</div>';
+    return;
+  }
+  let html = '';
+  OPC_ORDER.forEach(cat => {
+    const rows = hits.filter(e => e.c === cat);
+    if (!rows.length) return;
+    html += '<div class="opc-cat">' + cat + ' &middot; ' + rows.length + '</div>';
+    rows.forEach(e => {
+      html += '<div class="opc-row' + (e.cur ? ' cur' : '') + '"><div class="opc-row-main">'
+            + '<div class="opc-row-name">' + esc(e.n)
+            + (e.cur ? '<span class="opc-dot" title="no programa atual"></span>' : '') + '</div>'
+            + (e.p ? '<div class="opc-row-presc">' + esc(e.p) + '</div>' : '')
+            + '</div><div class="opc-row-count">' + e.x + 'x</div></div>';
+    });
+  });
+  el.innerHTML = html;
+}
+
+const opcSearch = document.getElementById('opc-search');
+if (opcSearch) opcSearch.addEventListener('input', e => renderOPC(e.target.value));
+document.querySelectorAll('.opc-f').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.opc-f').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  opcFilter = b.dataset.f;
+  renderOPC(opcSearch ? opcSearch.value : '');
+}));
+renderOPC('');
+
+
+/* ══ Load logging ══════════════════════════════════════════ */
+const SETS_KEY = 'kayan-sets-v1';
+
+function loadSets() {
+  try { return JSON.parse(localStorage.getItem(SETS_KEY)) || []; }
+  catch (e) { return []; }
+}
+function saveSets(a) {
+  try { localStorage.setItem(SETS_KEY, JSON.stringify(a)); } catch (e) {}
+}
+function todayISO() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0')
+       + '-' + String(d.getDate()).padStart(2,'0');
+}
+function exSlug(name) {
+  return name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+             .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+}
+
+/* entry for a given exercise on a given date */
+function entryFor(ex, date) {
+  return loadSets().find(e => e.ex === ex && e.d === date) || null;
+}
+/* most recent entry for an exercise strictly before `date` */
+function lastFor(ex, date) {
+  return loadSets()
+    .filter(e => e.ex === ex && e.d < date && e.s && e.s.length)
+    .sort((a,b) => b.d.localeCompare(a.d))[0] || null;
+}
+function putEntry(ex, day, date, sets) {
+  const all = loadSets();
+  const i = all.findIndex(e => e.ex === ex && e.d === date);
+  const clean = sets.filter(p => p[0] !== '' || p[1] !== '');
+  if (!clean.length) { if (i >= 0) all.splice(i,1); }
+  else if (i >= 0) all[i].s = clean;
+  else all.push({ d: date, day: day, ex: ex, s: clean });
+  saveSets(all);
+}
+
+function fmtSets(sets) {
+  if (!sets || !sets.length) return '';
+  const w = sets.map(p => p[0]).filter(v => v !== '' && v != null);
+  const allSame = w.length && w.every(v => String(v) === String(w[0]));
+  const reps = sets.map(p => (p[1] === '' || p[1] == null) ? '?' : p[1]).join('·');
+  if (allSame && w.length === sets.length) return w[0] + 'kg × ' + reps;
+  return sets.map(p => (p[0]||'?') + '×' + (p[1]||'?')).join('  ');
+}
+
+/* how many sets the prescription suggests, e.g. "4 × 6-8" -> 4 */
+function prescSets(txt) {
+  const m = (txt || '').match(/(\d+)\s*[x×]/i);
+  const n = m ? parseInt(m[1], 10) : 3;
+  return (n > 0 && n <= 8) ? n : 3;
+}
+
+function buildLogger(row, day) {
+  if (row.querySelector('.lg')) return;
+  const nameEl = row.querySelector('.ex-name');
+  const detEl  = row.querySelector('.ex-detail');
+  if (!nameEl) return;
+
+  const ex   = exSlug(nameEl.textContent);
+  const date = todayISO();
+
+  const wrap = document.createElement('div');
+  wrap.className = 'lg';
+  wrap.innerHTML =
+    '<div class="lg-head">'
+  +   '<button class="lg-toggle" type="button">registar carga</button>'
+  +   '<span class="lg-last"></span>'
+  + '</div>'
+  + '<div class="tg" style="display:none"></div>'
+  + '<div class="lg-body">'
+  +   '<div class="lg-sets"></div>'
+  +   '<div class="lg-actions">'
+  +     '<button class="lg-act lg-add" type="button">+ série</button>'
+  +     '<button class="lg-act lg-copy" type="button">repetir última</button>'
+  +   '</div>'
+  +   '<div class="lg-hint"></div>'
+  + '</div>';
+
+  const toggle = wrap.querySelector('.lg-toggle');
+  const lastEl = wrap.querySelector('.lg-last');
+  const tgEl   = wrap.querySelector('.tg');
+  const body   = wrap.querySelector('.lg-body');
+  const setsEl = wrap.querySelector('.lg-sets');
+  const hint   = wrap.querySelector('.lg-hint');
+
+  function currentSets() {
+    return Array.from(setsEl.querySelectorAll('.lg-row')).map(r => {
+      const i = r.querySelectorAll('.lg-in');
+      return [i[0].value.trim(), i[1].value.trim()];
+    });
+  }
+  function persist() {
+    putEntry(ex, day, date, currentSets());
+    paintHead();
+  }
+  function paintHead() {
+    const today = entryFor(ex, date);
+    const prev  = lastFor(ex, date);
+    if (today && today.s.length) {
+      toggle.textContent = fmtSets(today.s);
+      toggle.classList.add('has');
+    } else {
+      toggle.textContent = 'registar carga';
+      toggle.classList.remove('has');
+    }
+    lastEl.textContent = prev ? 'última ' + prev.d.slice(5) + ': ' + fmtSets(prev.s) : '';
+    hint.textContent = prev ? '' : 'primeira vez — a carga de hoje vira a referência';
+
+    const tg = targetFor(ex, detEl ? detEl.textContent : '');
+    if (tg && !(today && today.s.length)) {
+      tgEl.style.display = '';
+      tgEl.className = 'tg ' + tg.kind;
+      tgEl.innerHTML = 'hoje: <b>' + tg.load + ' kg' + (tg.kind === 'up' ? ' &uarr;' : '') + '</b> '
+                     + '<span class="tg-why">&middot; ' + tg.text + '</span>';
+    } else { tgEl.style.display = 'none'; }
+  }
+  function addRow(w, r) {
+    const n = setsEl.children.length + 1;
+    const div = document.createElement('div');
+    div.className = 'lg-row';
+    div.innerHTML =
+      '<span class="lg-n">' + n + '</span>'
+    + '<input class="lg-in" type="number" inputmode="decimal" step="0.5" placeholder="kg" value="' + (w||'') + '">'
+    + '<span class="lg-unit">kg</span>'
+    + '<span class="lg-x">×</span>'
+    + '<input class="lg-in" type="number" inputmode="numeric" placeholder="reps" value="' + (r||'') + '">'
+    + '<button class="lg-del" type="button" aria-label="Remover série">&times;</button>';
+    div.querySelectorAll('.lg-in').forEach(i => i.addEventListener('input', persist));
+    div.querySelector('.lg-del').addEventListener('click', () => {
+      div.remove(); renumber(); persist();
+    });
+    setsEl.appendChild(div);
+  }
+  function renumber() {
+    Array.from(setsEl.children).forEach((c,i) => {
+      const n = c.querySelector('.lg-n'); if (n) n.textContent = i+1;
+    });
+  }
+  function seed() {
+    setsEl.innerHTML = '';
+    const today = entryFor(ex, date);
+    if (today && today.s.length) { today.s.forEach(p => addRow(p[0], p[1])); return; }
+    const n = prescSets(detEl ? detEl.textContent : '');
+    for (let i = 0; i < n; i++) addRow('', '');
+  }
+
+  toggle.addEventListener('click', () => {
+    const open = body.classList.toggle('open');
+    if (open && !setsEl.children.length) seed();
+  });
+  wrap.querySelector('.lg-add').addEventListener('click', () => { addRow('',''); });
+  wrap.querySelector('.lg-copy').addEventListener('click', () => {
+    const prev = lastFor(ex, date);
+    if (!prev) { toast('Sem registo anterior'); return; }
+    setsEl.innerHTML = '';
+    prev.s.forEach(p => addRow(p[0], p[1]));
+    persist();
+  });
+
+  seed();
+  paintHead();
+  const main = row.querySelector('.ex-main');
+  (main || row).appendChild(wrap);
+}
+
+function injectLoggers() {
+  ['a','b','c'].forEach(day => {
+    const panel = document.getElementById('panel-' + day);
+    if (!panel) return;
+    panel.querySelectorAll('.block').forEach(block => {
+      const t = block.querySelector('.block-title');
+      if (t && /aquecimento|condicionamento/i.test(t.textContent)) return;   // warm-ups and conditioning carry no load
+      block.querySelectorAll('.ex-row').forEach(row => buildLogger(row, day));
+    });
+  });
+}
+
+
+/* ══ Block engine ══════════════════════════════════════════ */
+const BLOCK_KEY = 'kayan-block-v1';
+const BLOCK_WEEKS = 6;
+
+function blockState() {
+  let b;
+  try { b = JSON.parse(localStorage.getItem(BLOCK_KEY)); } catch (e) { b = null; }
+  if (!b || !b.start) { b = { n: 1, start: todayISO() }; saveBlock(b); }
+  return b;
+}
+function saveBlock(b) {
+  try { localStorage.setItem(BLOCK_KEY, JSON.stringify(b)); } catch (e) {}
+}
+function blockWeek() {
+  const b = blockState();
+  const ms = new Date(todayISO()) - new Date(b.start);
+  return Math.floor(ms / (7 * 864e5)) + 1;
+}
+function startNextBlock() {
+  const b = blockState();
+  saveBlock({ n: b.n + 1, start: todayISO() });
+}
+
+/* parse "4 × 6-8" / "3 x 10" / "4 × 5" -> {sets, min, max} */
+function parsePresc(txt) {
+  const t = (txt || '').replace(/[–—]/g, '-');
+  const m = t.match(/(\d+)\s*[x×]\s*(\d+)(?:\s*-\s*(\d+))?/i);
+  if (!m) return null;
+  const min = parseInt(m[2], 10);
+  const max = m[3] ? parseInt(m[3], 10) : min;
+  return { sets: parseInt(m[1], 10), min: min, max: max };
+}
+
+function increment(ex) {
+  return /squat|agachament|terra|deadlift|leg-press|hip-thrust/.test(ex) ? 5 : 2.5;
+}
+
+/* how many consecutive past sessions used the same top load */
+function stallCount(ex) {
+  const hist = loadSets().filter(e => e.ex === ex && e.s && e.s.length)
+                         .sort((a, b) => b.d.localeCompare(a.d));
+  if (hist.length < 2) return 0;
+  const top = e => Math.max.apply(null, e.s.map(p => parseFloat(p[0]) || 0));
+  const first = top(hist[0]);
+  if (!first) return 0;
+  let n = 1;
+  for (let i = 1; i < hist.length; i++) {
+    if (top(hist[i]) === first) n++; else break;
+  }
+  return n;
+}
+
+/* what to lift today, from last session + the prescription */
+function targetFor(ex, prescTxt) {
+  const prev = lastFor(ex, todayISO());
+  if (!prev) return null;
+  const pr = parsePresc(prescTxt);
+  if (!pr) return null;
+
+  const reps = prev.s.map(p => parseInt(p[1], 10)).filter(n => !isNaN(n));
+  const loads = prev.s.map(p => parseFloat(p[0])).filter(n => !isNaN(n));
+  if (!reps.length || !loads.length) return null;
+
+  const load = Math.max.apply(null, loads);
+  const hitTop = reps.length >= pr.sets && reps.every(r => r >= pr.max);
+  const belowMin = reps.some(r => r < pr.min);
+  const stalled = stallCount(ex) >= 3;
+
+  if (hitTop)   return { kind:'up',   load: load + increment(ex),
+                         why:'完' , text:'bateste o topo em todas as séries' };
+  if (belowMin) return { kind: stalled ? 'stall' : 'hold', load: load,
+                         text: stalled ? 'parado há ' + stallCount(ex) + ' sessões — muda o exercício ou baixa 10%'
+                                       : 'repete a carga até fechares todas as séries' };
+  return { kind:'reps', load: load, text:'mesma carga, procura mais reps' };
+}
+
+function renderBlockBars() {
+  ['a','b','c'].forEach(day => {
+    const panel = document.getElementById('panel-' + day);
+    if (!panel) return;
+    const old = panel.querySelector('.blk'); if (old) old.remove();
+    const b = blockState();
+    const wk = blockWeek();
+    const done = wk > BLOCK_WEEKS;
+    const pct = Math.min(100, Math.round(wk / BLOCK_WEEKS * 100));
+
+    const el = document.createElement('div');
+    el.className = 'blk' + (done ? ' done' : '');
+    el.innerHTML = done
+      ? '<div class="blk-l"><b>Bloco ' + b.n + ' terminado</b> &middot; ' + BLOCK_WEEKS + ' semanas feitas</div>'
+        + '<button class="blk-act" type="button">ver revisão</button>'
+      : '<div class="blk-l"><b>Bloco ' + b.n + '</b> &middot; semana ' + wk + ' de ' + BLOCK_WEEKS + '</div>'
+        + '<div class="blk-bar"><div class="blk-fill" style="width:' + pct + '%"></div></div>';
+
+    const btn = el.querySelector('.blk-act');
+    if (btn) btn.addEventListener('click', () => { showPanel('history'); renderHistory(); });
+
+    const hdr = panel.querySelector('.session-header');
+    if (hdr && hdr.nextSibling) panel.insertBefore(el, hdr.nextSibling);
+    else panel.appendChild(el);
+  });
+}
+
+/* per-exercise progress across the current block */
+function blockReview() {
+  const b = blockState();
+  const rows = [];
+  const byEx = {};
+  loadSets().filter(e => e.d >= b.start).forEach(e => {
+    (byEx[e.ex] = byEx[e.ex] || []).push(e);
+  });
+  Object.keys(byEx).forEach(ex => {
+    const h = byEx[ex].sort((a, c) => a.d.localeCompare(c.d));
+    const top = e => Math.max.apply(null, e.s.map(p => parseFloat(p[0]) || 0));
+    const first = top(h[0]), last = top(h[h.length - 1]);
+    if (!first || !last) return;
+    rows.push({ ex: ex, first: first, last: last,
+                pct: Math.round((last - first) / first * 100),
+                n: h.length, stall: stallCount(ex) });
+  });
+  return rows.sort((a, c) => c.pct - a.pct);
+}
+
+function renderReview() {
+  const host = document.getElementById('panel-history');
+  if (!host) return;
+  const old = host.querySelector('.review'); if (old) old.remove();
+
+  const b = blockState(), wk = blockWeek(), rows = blockReview();
+  if (!rows.length) return;
+
+  const done = wk > BLOCK_WEEKS;
+  const box = document.createElement('div');
+  box.className = 'review';
+  let h = '<div class="rule-head">Bloco ' + b.n
+        + (done ? ' &middot; terminado' : ' &middot; semana ' + wk + ' de ' + BLOCK_WEEKS) + '</div>';
+
+  rows.forEach(r => {
+    const nm  = r.ex.replace(/-/g, ' ');
+    const col = r.stall >= 3 ? '#C9A227' : (r.pct > 0 ? '#30D158' : 'var(--t3)');
+    h += '<div class="hist-row"><div class="hist-row-left"><div>'
+       + '<div class="hist-row-day" style="font-size:13px;text-transform:capitalize">' + esc(nm) + '</div>'
+       + '<div class="hist-row-date">' + r.first + ' &rarr; ' + r.last + ' kg &middot; ' + r.n + ' sess&otilde;es'
+       + (r.stall >= 3 ? ' &middot; parado' : '') + '</div></div></div>'
+       + '<div style="font-family:DM Mono,monospace;font-size:13px;font-weight:700;color:' + col + '">'
+       + (r.pct > 0 ? '+' : '') + r.pct + '%</div></div>';
+  });
+
+  if (done) h += '<button class="btn-next-block log-day-btn" type="button" style="margin-top:16px">Come&ccedil;ar bloco ' + (b.n+1) + '</button>';
+  box.innerHTML = h;
+
+  const hdr = host.querySelector('.session-header');
+  if (hdr && hdr.nextSibling) host.insertBefore(box, hdr.nextSibling); else host.appendChild(box);
+
+  const nb = box.querySelector('.btn-next-block');
+  if (nb) nb.addEventListener('click', () => {
+    if (!confirm('Fechar o bloco ' + b.n + ' e comecar o ' + (b.n+1) + '?')) return;
+    startNextBlock(); renderBlockBars(); renderHistory();
+    toast('Bloco ' + (b.n+1) + ' comecou');
+  });
+}
+
+injectLogButtons();
+injectLoggers();
+renderBlockBars();
+</script>
+</body>
+</html>
